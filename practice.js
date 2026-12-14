@@ -94,7 +94,7 @@ let prev=route;[route,part]=location.hash.slice(1).split('/')
 if(!Object.hasOwn(screens,route)||route=='lesson'&&!find(part))route='course'
 if((route=='course'||route=='saved')&&prev!='lesson'){cat=-1;query=''}
 statusBar();screens[route]()
-document.title=(route=='lesson'?find(part).title:nav[route]||'Философия')+' · Агора'
+document.title=route=='course'?'Философия · Подготовка к дифзачёту':(route=='lesson'?find(part).title:nav[route]||({progress:'Прогресс',saved:'Закладки'})[route]||'Курс')+' · Философия'
 scrollTo(0,0)
 if(route=='people'&&part!==undefined){let p=people.findIndex(x=>x.i==part);let d=document.querySelectorAll('.bio')[p];if(d){d.open=true;d.scrollIntoView({block:'center'})}}
 }
