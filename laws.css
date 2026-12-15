@@ -1,0 +1,58 @@
+.lawBanner{
+ display:flex;gap:16px;align-items:center;margin-top:20px;padding:15px 20px;
+ border:1px solid #dcd7f9;border-radius:18px;background:linear-gradient(110deg,#f3f0ff,#faf9ff 70%,#eeebff);
+}
+.lawBanner:hover{border-color:#a8a0ee;box-shadow:0 5px 14px #6852dd12}
+.lawBanner b{font-size:1.08rem;font-weight:800}.lawBanner small{display:block;color:#575473;margin-top:2px}
+.lawArt{background:linear-gradient(135deg,#896eff,#5037c7);color:white;display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:15px}
+.lawArt svg{width:37px}.lawGo{margin-left:auto;color:#583bcb;font-weight:800;font-size:.94rem}
+.lawRef>div{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.lawRef .eq+.eq{margin-top:-3px}
+.lawTop,.lawTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lawTop h1{margin-top:5px}.laws .sub{max-width:820px}
+.lawLegend,.lawBits,.lawTabs{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0}
+.lawLegend span,.lawTabs button,.lawBits button{border:1px solid var(--line);border-radius:11px;background:white;padding:8px 13px;font-weight:750;font-size:.91rem}
+.lawLegend span{color:#4b476d}
+.lawGrid{display:grid;grid-template-columns:282px minmax(0,1fr);align-items:start;gap:22px;margin-top:24px}
+.lawList{padding:10px;border:1px solid var(--line);border-radius:20px;background:white}
+.lawList button{width:100%;display:flex;align-items:center;gap:11px;min-height:45px;padding:10px 11px;font-size:.92rem;font-weight:700;color:#47475e;border-radius:11px}
+.lawList span{opacity:.74;font-size:.79rem;font-variant-numeric:tabular-nums}
+.lawList button:hover,.lawTabs button:hover,.lawBits button:hover{background:#f5f4fe;border-color:#ad9df6}
+.lawList [aria-pressed=true],.lawTabs [aria-pressed=true]{color:#5432ca;background:#eeeaff;border-color:#cfc4ff}
+.lawSelect{display:none}
+#lawStudy{margin:0;min-width:0;padding:clamp(18px,2.4vw,32px)}
+.lawTitle button{color:#593fc6;padding:6px;font-weight:750}
+#lawStudy h2{margin:10px 0 0;overflow-wrap:anywhere}
+#lawStudy p{font-size:1rem;margin-top:12px}
+#lawStudy .lawCue{margin-top:4px;color:#625f77}
+.lawPair{display:grid;gap:8px;margin-top:16px}
+.lawPair>div{background:#f1eeff;color:#452ca6;border-radius:13px;padding:11px 16px;min-width:0}
+.lawPair>div+div{background:#e8f7f5;color:#106457}
+.lawPair b{font-size:.87rem;font-weight:800}
+.lawPair .eq{font-size:1.16rem}
+.lawProof{margin-top:22px;border-top:1px solid var(--line);padding-top:22px}
+.lawBits button{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:650;padding:6px 8px 6px 12px}
+.lawBits b{background:#f0f0f5;padding:3px 8px;border-radius:7px;font-size:.87rem}
+.lawBits [aria-pressed=true]{border-color:#baaafa;color:#4d33b7}
+.lawBits [aria-pressed=true] b{color:white;background:#6142de}
+#lawResult{background:#f7f8fd;border-radius:14px;padding:12px;text-align:center;color:#44455d;font-size:.94rem}
+#lawResult b{color:#106457}.lawRow{background:#eeeaff;font-weight:800}
+.lawReview{display:block;color:var(--p);font-weight:750;margin:12px 0}
+.lawDrill .paper.eq{overflow-x:auto;margin-bottom:20px}
+@media(max-width:940px){
+ .lawGrid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+ .lawList{display:none}.lawSelect{display:block;font-weight:750}
+ .lawSelect select{display:block;width:100%;padding:12px 8px;border:1px solid #cec5f7;border-radius:12px;margin-top:6px;background:white}
+}
+@media(max-width:600px){
+ .lawBanner{gap:10px;padding:13px}.lawBanner b{font-size:.98rem}.lawBanner small{font-size:.81rem}
+ .lawGo{display:none}.lawArt{width:42px;height:42px}.lawArt svg{width:30px}
+ .lawLegend span,.lawTabs button{padding:7px 9px;font-size:.8rem}
+ .lawPair>div{padding:10px}.lawPair .eq,.lawDrill .eq,#lawResult .eq,.lawRef .eq{font-size:clamp(.77rem,3.8vw,1.04rem)}
+ .lawBits button{gap:6px;font-size:.89rem}.lawTitle{font-size:.9rem}.lawTitle .flex{gap:2px}
+ .lawDrill .paper{padding:12px 2px}.lawDrill h2{margin-top:14px}
+ .lawGrid .lawProof td,.lawGrid .lawProof th{font-size:.85rem;padding:6px 3px}
+ .laws .return{font-size:.86rem;gap:6px;flex-wrap:wrap}
+ .lawTitle small{font-size:.81rem}
+}
+@media(max-width:365px){#lawStudy{padding:14px}.lawGrid .eq .katex,.lawDrill .eq .katex,.lawRef .eq .katex{font-size:1.07em}}

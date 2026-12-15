@@ -19,7 +19,7 @@ try{Object.assign(S,JSON.parse(localStorage.discretika42||'{}'))}catch{}
 function save(){try{localStorage.discretika42=JSON.stringify(S)}catch{$('footer span').textContent='Хранилище браузера недоступно'}statusBar()}
 const nav={course:'Курс',quiz:'Тренажёр',guide:'Справочник',exam:'Пробный зачёт'}
 function statusBar(){
-$('nav').innerHTML=Object.entries(nav).map(([k,v])=>`<a href="#${k}" class="${(route=='lesson'?'course':route)==k?'on':''}">${icon(k)}${v}</a>`).join('')
+$('nav').innerHTML=Object.entries(nav).map(([k,v])=>`<a href="#${k}" class="${(route=='lesson'?'course':route=='laws'?'guide':route)==k?'on':''}">${icon(k)}${v}</a>`).join('')
 $('#status').innerHTML=`<a class="icon ${route=='stars'?'on':''}" href="#stars" title="Закладки" aria-label="Закладки">${icon('save',20,route=='stars')}</a><a href="#progress" class="pair" title="Мой прогресс"><i class="ring" style="--pct:${S.done.length/42*100}%"></i>${S.done.length} из 42</a>`
 }
 const illustration=`<div class="art" aria-hidden="true"><svg viewBox="0 0 600 360" fill="none" stroke="#9582e6" stroke-width="1.5">
@@ -45,10 +45,10 @@ function home(){
 let started=S.started
 if(route=='stars'&&!S.stars.length){app.innerHTML=back+'<div class="sheet"><h1>Закладки</h1><p>Здесь появятся сохранённые уроки. Нажми на значок '+icon('save')+' рядом с вопросом.</p></div>';return}
 app.innerHTML=(route=='stars'?back:`<section class="hero"><div><div class="tag">${icon('exam',20)} Подготовка к зачёту</div><h1>Дискретная<br>математика</h1><div class="meta">42 урока<b></b>3 раздела<b></b>84 задания</div><a class="btn" href="#lesson/${S.last}">${icon('play',17,true)}${started?'Продолжить':'Начать курс'}</a><a class="secondary" href="#guide">${icon('guide',18)} Справочник</a></div>${illustration}</section>
-<div class="heading"><h2>Разделы курса</h2><a href="#progress" class="progresslink">${icon("check",17)} Мой прогресс</a></div><div class="grid">${unitsHTML()}</div>`)+`<section id="catalog"><div class="heading"><h2 id="which"></h2><label class="search">${icon('search')}<input type="search" aria-label="Поиск вопросов" value="${esc(search).replaceAll('"','&quot;')}" placeholder="Найти вопрос или номер" oninput="search=this.value;fill()"></label></div><div id="results"></div></section>`
+<div class="heading"><h2>Разделы курса</h2><a href="#progress" class="progresslink">${icon("check",17)} Мой прогресс</a></div><div class="grid">${unitsHTML()}</div>${Laws.badge()}`)+`<section id="catalog"><div class="heading"><h2 id="which"></h2><label class="search">${icon('search')}<input type="search" aria-label="Поиск вопросов" value="${esc(search).replaceAll('"','&quot;')}" placeholder="Найти вопрос или номер" oninput="search=this.value;fill()"></label></div><div id="results"></div></section>`
 fill()
 }
-function answer(l){return `<h3>Как сказать устно</h3><p>${esc(l.brief)}</p><p>${esc(l.eg)}</p><h3>Письменный ответ</h3><p>${l.steps.map(esc).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+esc(e)+'</li>').join('')}</ol>`}
+function answer(l){return `<h3>Как сказать устно</h3><p>${esc(l.brief)}</p><p>${esc(l.eg)}</p><h3>Письменный ответ</h3><p>${l.steps.map(esc).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+esc(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`}
 const key=(n,j)=>n+'.'+j
 function task(id){
 let [n,j]=id.split('.'),q=lesson(n).quiz[j]
@@ -71,7 +71,7 @@ $('#continue').innerHTML=`<button class="btn" onclick="practiceNext()">${run.i+1
 let run
 function quiz(){
 app.innerHTML=`<div class="narrow"><h1>Тренажёр</h1><p class="sub">Выбери тему. В зачёт серии идёт верный ответ с первой попытки.</p>
-<div class="sheet"><h2>Короткие серии</h2>${['Все темы',...names].map((s,i)=>`<button class="answer rail" onclick="practice(${i-1})">${s} · 5 заданий</button>`).join('')}</div>
+<a class="lawBanner" href="#laws/practice"><span class="lawArt">${icon("quiz",26)}</span><span><b>Узнай закон по формуле</b><small>6 заданий · Множества и логика</small></span><span class="lawGo">Начать</span></a><div class="sheet"><h2>Короткие серии</h2>${['Все темы',...names].map((s,i)=>`<button class="answer rail" onclick="practice(${i-1})">${s} · 5 заданий</button>`).join('')}</div>
 <div class="sheet"><h2>Работа над ошибками</h2>${S.wrong.length?`<p>Осталось исправить заданий — ${S.wrong.length}.</p><div class="actions"><button class="btn" onclick="practice(3)">Повторить ошибки</button></div>`:'<p>Ошибок для повторения пока нет.</p>'}</div></div>`
 }
 function practice(u){run={ids:u==3?shuffle(S.wrong):shuffle(L.filter(l=>u<0||l.u==u).flatMap(l=>[key(l.n,0),key(l.n,1)])).slice(0,5),i:-1,score:0};practiceNext()}
@@ -95,16 +95,17 @@ app.innerHTML=`<div class="narrow"><h1>Мой прогресс</h1><div class="s
 }
 function render(){
 let prev=route;[route,part]=location.hash.slice(1).split('/')
-if(!['quiz','guide','exam','stars','progress','lesson'].includes(route)||route=='lesson'&&!lesson(+part))route='course'
+if(!['quiz','guide','laws','exam','stars','progress','lesson'].includes(route)||route=='lesson'&&!lesson(+part))route='course'
 if(route!='course'||prev!='lesson'){search='';unit=-1}
 statusBar()
 if(route=='lesson')lessonPage(lesson(+part))
 else if(route=='guide')guide()
+else if(route=='laws')Laws.page()
 else if(route=='quiz')quiz()
 else if(route=='exam')exam()
 else if(route=='progress')progress()
 else home()
-document.title=(route=='lesson'?lesson(+part).title:nav[route]||'Мой курс')+' · Дискретика'
+document.title=(route=='lesson'?lesson(+part).title:route=='laws'?'Свойства операций':nav[route]||'Мой курс')+' · Дискретика'
 scrollTo(0,0)
 }
 window.onhashchange=render
