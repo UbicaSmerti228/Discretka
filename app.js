@@ -12,6 +12,27 @@ pen:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4'}
 const icon=(k,size=20,fill=false)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`
 const units=['Множества и<br>отношения','Теория<br>графов','Булева<br>алгебра'],names=['Множества, отношения и функции','Теория графов','Булева алгебра']
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+// Материал хранится в текстовой записи. В ответах рисуем черту ровно над её аргументом.
+function renderBars(source, wrap) {
+  const expr = String(source)
+    .replace(/(\([^()]+\)|[ABR])ᶜ/g, '¬$1')
+    .replace(/([Gx])̅/g, '¬$1')
+  return expr.replace(/¬(¬*(?:f\([^()]*\)|\([^()]*\)|[A-Za-z0-1][₀-₉ₙ]?))/gu,
+    (_,arg) => wrap(renderBars(arg,wrap),arg))
+}
+function notationLabel(text) {
+  return renderBars(esc(text), arg => 'НЕ '+arg)
+}
+function notationText(text) {
+  return renderBars(esc(text),(inner,arg) => {
+    const label=renderBars(arg,s=>'НЕ '+s)
+    return '<span class="overbar" role="math" aria-label="'+
+      (/^\(?[ABGR]/.test(arg)?'Дополнение ':'НЕ ')+label+'">'+inner+'</span>'
+  })
+}
+function notationSVG(text) {
+  return renderBars(text, inner => '<tspan text-decoration="overline">'+inner+'</tspan>')
+}
 const num=n=>String(n).padStart(2,'0'),lesson=n=>L[n-1]
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let S={stars:[],done:[],wrong:[],passed:[],last:1},route,part,search='',unit=-1
@@ -48,11 +69,11 @@ app.innerHTML=(route=='stars'?back:`<section class="hero"><div><div class="tag">
 <div class="heading"><h2>Разделы курса</h2><a href="#progress" class="progresslink">${icon("check",17)} Мой прогресс</a></div><div class="grid">${unitsHTML()}</div>${Laws.badge()}`)+`<section id="catalog"><div class="heading"><h2 id="which"></h2><label class="search">${icon('search')}<input type="search" aria-label="Поиск вопросов" value="${esc(search).replaceAll('"','&quot;')}" placeholder="Найти вопрос или номер" oninput="search=this.value;fill()"></label></div><div id="results"></div></section>`
 fill()
 }
-function answer(l){return `<h3>Как сказать устно</h3><p>${esc(l.brief)}</p><p>${esc(l.eg)}</p><h3>Письменный ответ</h3><p>${l.steps.map(esc).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+esc(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`}
+function answer(l){return `<h3>Как сказать устно</h3><p>${notationText(l.brief)}</p><p>${notationText(l.eg)}</p><h3>Письменный ответ</h3><p>${l.steps.map(notationText).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`}
 const key=(n,j)=>n+'.'+j
 function task(id){
 let [n,j]=id.split('.'),q=lesson(n).quiz[j]
-return `<section data-id="${id}" style="margin-top:24px"><h3>${esc(q[0])}</h3>${shuffle([1,2,3]).map(i=>`<button class="answer" onclick="grade(this,${i})">${esc(q[i])}</button>`).join('')}<div class="feedback" aria-live="polite"></div></section>`
+return `<section data-id="${id}" style="margin-top:24px"><h3>${notationText(q[0])}</h3>${shuffle([1,2,3]).map(i=>`<button class="answer" onclick="grade(this,${i})">${notationText(q[i])}</button>`).join('')}<div class="feedback" aria-live="polite"></div></section>`
 }
 function tests(l){$('#tests').innerHTML=[0,1].map(j=>task(key(l.n,j))).join('')+'<div id="finish" aria-live="polite"></div>';finished(l.n)}
 function finished(n){$('#finish').innerHTML=S.done.includes(+n)?'<div class="notice">Урок пройден. Можно переходить к следующему.</div>':''}
@@ -63,7 +84,7 @@ if(ok){box.querySelectorAll('button').forEach(x=>x.disabled=true);S.wrong=S.wron
 if([0,1].every(k=>S.passed.includes(key(n,k)))&&!S.done.includes(+n))S.done.push(+n)
 }else {box.dataset.missed=1;if(!S.wrong.includes(id))S.wrong.push(id)}
 save()
-box.querySelector('.feedback').innerHTML=`<div class="${ok?'notice':'note'}"><strong>${ok?'Верно!':'Пока нет. Попробуй ещё раз.'}</strong> ${esc(q[4])}</div>`
+box.querySelector('.feedback').innerHTML=`<div class="${ok?'notice':'note'}"><strong>${ok?'Верно!':'Пока нет. Попробуй ещё раз.'}</strong> ${notationText(q[4])}</div>`
 if(route=='lesson')finished(n)
 if(route=='quiz'&&ok){if(!box.dataset.missed)run.score++
 $('#continue').innerHTML=`<button class="btn" onclick="practiceNext()">${run.i+1==run.ids.length?'Итоги':'Дальше'}</button>`}
@@ -87,7 +108,7 @@ let t=S.ticket
 app.innerHTML=`<div class="narrow"><h1>Пробный зачёт</h1><p class="sub">Три разных вопроса из всего списка. Два ответа вслух, один письменно. Формат назначается автоматически.</p>
 ${!t?`<div class="sheet"><h2>Готов к репетиции?</h2><p>Приготовь лист бумаги или пиши прямо здесь. После ответа открой образцы и оцени себя по каждому вопросу.</p><div class="actions"><button class="btn" onclick="draw()">Получить билет</button></div></div>`:t.ids.map((n,j)=>{
 let l=lesson(n)
-return `<div class="sheet u${l.u}"><div class="flex"><span class="badge">${icon(j==2?'pen':'mic',17)} ${j==2?'Письменно':'Устно'} · № ${n}</span></div><h3>${l.topic}</h3><textarea aria-label="Ответ на вопрос ${n}" style="min-height:${j==2?200:80}px" placeholder="${j==2?'Запиши определение, формулу и пример':'Тезисы для устного ответа (по желанию)'}" oninput="S.ticket.notes[${j}]=this.value;save()">${esc(t.notes[j])}</textarea>${t.checked?`<details><summary>Образец ответа</summary>${answer(l)}<div class="note">${esc(l.pitfall)}</div></details><div class="actions"><a href="#lesson/${n}" class="link">Открыть урок</a><div class="pair">${star(n)} Закладка</div></div>`:''}</div>`}).join('')}
+return `<div class="sheet u${l.u}"><div class="flex"><span class="badge">${icon(j==2?'pen':'mic',17)} ${j==2?'Письменно':'Устно'} · № ${n}</span></div><h3>${l.topic}</h3><textarea aria-label="Ответ на вопрос ${n}" style="min-height:${j==2?200:80}px" placeholder="${j==2?'Запиши определение, формулу и пример':'Тезисы для устного ответа (по желанию)'}" oninput="S.ticket.notes[${j}]=this.value;save()">${esc(t.notes[j])}</textarea>${t.checked?`<details><summary>Образец ответа</summary>${answer(l)}<div class="note">${notationText(l.pitfall)}</div></details><div class="actions"><a href="#lesson/${n}" class="link">Открыть урок</a><div class="pair">${star(n)} Закладка</div></div>`:''}</div>`}).join('')}
 ${t?`<div class="actions">${t.checked?'<p>Самопроверка. Сравни определения, условия и пример с образцом. Новый билет заменит текущий вместе с записями.</p><button class="btn" onclick="draw()">Новый билет</button>':'<button class="btn" onclick="S.ticket.checked=true;save();exam();scrollTo(0,0)">Завершить и сверить ответы</button>'}</div>`:''}</div>`
 }
 function progress(){

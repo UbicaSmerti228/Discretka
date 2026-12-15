@@ -24,19 +24,18 @@ const Laws = (() => {
       'Все, кто входит одновременно в A и B, уже входят в A. Добавлять их к A бесполезно. Во второй форме пересечение A с более широким множеством A ∪ B тоже оставляет A.',
       [[or(x,and(x,y)),x],[and(x,or(x,y)),x]],
       'В выражении x ∨ (¬x ∧ y) внутри скобок стоит отрицание x. При x = 0, y = 1 результат равен 1, поэтому просто оставить x нельзя.'),
-    law('Нейтральный элемент','Константа оставляет аргумент без изменений',
-      'Пустое множество ничего не добавляет при объединении. Пересечение со всем универсумом ничего не убирает. В логике ИЛИ с нулём и И с единицей сохраняют исходный бит.',
-      [[or(x,0),x],[and(x,1),x],[xor(x,0),x]]),
-    law('Доминирование','Константа определяет ответ',
-      'Объединение с универсумом всегда даёт весь универсум. У пустого множества нет общих элементов ни с одним множеством. В логике для ИЛИ достаточно одной единицы, для И достаточно одного нуля.',
-      [[or(x,1),1],[and(x,0),0]],
-      'Сравни с нейтральным элементом. В случае доминирования ответ уже известен, даже если x неизвестен.'),
+    law('Константы ∅ и 0','Пустое множество и ноль',
+      'Объединение с пустым множеством оставляет A, а пересечение с ним даёт ∅. Для ИЛИ с нулём результат равен x, для И с нулём всегда получаем 0. В базисе Жегалкина прибавление нуля по модулю 2 сохраняет x.',
+      [[or(x,0),x],[and(x,0),0],[xor(x,0),x]]),
+    law('Константы U и 1','Универсум и единица',
+      'Если объединить A со всем универсумом, получим U. Если пересечь A с универсумом, останется A. Для ИЛИ с единицей ответ всегда равен 1, для И с единицей получаем x.',
+      [[or(x,1),1],[and(x,1),x]]),
     law('Дополнение','Берём условие вместе с его отрицанием',
       'Любой элемент универсума либо входит в A, либо не входит. Третьего варианта нет. Одновременно входить и не входить в A невозможно.',
       [[or(x,not(x)),1],[and(x,not(x)),0]],
       'В логике первое равенство называют законом исключённого третьего, второе — законом непротиворечия.'),
-    law('Двойное отрицание','Два отрицания отменяют друг друга',
-      'Дополнение выбирает все элементы универсума вне A. Повторное дополнение возвращает ровно A. Для бита это два переключения подряд.',
+    law('Закон двойного отрицания','Две черты над одной буквой снимаются',
+      'Каждая черта означает одно действие. У множеств это дополнение, у переключательных функций — отрицание. Дополнение A содержит все элементы универсума вне A. Повторное дополнение возвращает ровно A. Для бита это два переключения подряд.',
       [[not(not(x)),x]]),
     law('Законы де Моргана','Вносим отрицание и меняем операцию',
       '«Не посещает ни одной из секций» означает «не ходит в A и не ходит в B». А «не посещает обе сразу» означает «не ходит в A или не ходит в B».',
@@ -63,7 +62,7 @@ const Laws = (() => {
   function tex(node,logic,nested=false) {
     if (!Array.isArray(node)) return logic ? String(node) : names[node]
     const [op,a,b]=node
-    if (op==='!') return logic ? '\\neg '+tex(a,true,true) : '{'+tex(a,false,true)+'}^{\\mathsf c}'
+    if (op==='!') return '\\overline{'+tex(a,logic)+'}'
     const expr=tex(a,logic,true)+' '+ops[op][+logic]+' '+tex(b,logic,true)
     return nested ? '('+expr+')' : expr
   }
@@ -86,7 +85,7 @@ const Laws = (() => {
     const note=n===33?'Почему x · x = x, а x ⊕ x = 0':'Сравни законы для множеств и логики · № 2, 31, 33'
     return `<a class="lawBanner" href="#laws${n===33?'/12':''}"><span class="lawArt" aria-hidden="true"><svg viewBox="0 0 52 48" width="46" height="44"><path d="M5 10v12a9 9 0 0 0 18 0V10M30 10l9 21 9-21" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 39h25" stroke="currentColor" opacity=".55" stroke-width="2.8" stroke-linecap="round"/></svg></span><span><b>${title}</b><small>${note}</small></span><span class="lawGo">Разобрать</span></a>`
   }
-  const indexFor=n=>n===33?[1,2,5,11,12]:[0,1,2,3,4,5,6,7,8,9,10]
+  const indexFor=n=>n===33?[1,2,5,6,11,12]:[0,1,2,3,4,5,6,7,8,9,10]
   function reference(n) {
     if (![2,31,33].includes(n)) return ''
     return `<details class="lawRef"><summary>Свойства операций · формулы к ответу</summary>${indexFor(n).map(i=>{
@@ -105,7 +104,7 @@ const Laws = (() => {
       <div class="lawTop"><div><div class="tag">Вопросы 2, 31 и 33</div><h1>Свойства операций</h1></div>
       <a class="btn" href="#laws/practice">${icon('quiz',18)} Узнай закон по формуле</a></div>
       <p class="sub">Выбери закон и сравни две его записи. Для любого элемента <i>t</i> из универсума <i>U</i> запиши 1, если он входит в множество, и 0, если нет.</p>
-      <div class="lawLegend">${['∪ &nbsp; ИЛИ &nbsp; ∨','∩ &nbsp; И &nbsp; ∧','Aᶜ &nbsp; НЕ &nbsp; ¬x','△ &nbsp; Исключающее ИЛИ &nbsp; ⊕','∅ &nbsp; 0','U &nbsp; 1'].map(s=>'<span>'+s+'</span>').join('')}</div>
+      <div class="lawLegend">${['∪ &nbsp; ИЛИ &nbsp; ∨','∩ &nbsp; И &nbsp; ∧',notationText('Aᶜ  ·  НЕ  ·  ¬x'),'△ &nbsp; Исключающее ИЛИ &nbsp; ⊕','∅ &nbsp; 0','U &nbsp; 1'].map(s=>'<span>'+s+'</span>').join('')}</div>
       <div class="lawGrid"><div class="lawList" role="group" aria-label="Законы">${list.map((l,i)=>`<button onclick="Laws.pick(${i})" aria-pressed="${i===current}"><span>${num(i+1)}</span>${l.name}</button>`).join('')}</div>
       <label class="lawSelect">Выбери свойство<select onchange="Laws.pick(+this.value)">${list.map((l,i)=>`<option value="${i}" ${current===i?'selected':''}>${num(i+1)} · ${l.name}</option>`).join('')}</select></label>
       <section id="lawStudy" class="sheet"></section></div>
@@ -136,7 +135,7 @@ const Laws = (() => {
       <h2>${l.name}</h2><p class="lawCue">${l.cue}</p>
       ${l.variants.length>1?`<div class="lawTabs">${l.variants.map((p,j)=>`<button aria-pressed="${k===j}" onclick="Laws.show(${j})">${variantName(p[0])}</button>`).join('')}</div>`:''}
       <div class="lawPair">${['Множества','Переключательные функции'].map((name,j)=>`<div><b>${name}</b><div class="eq">${math(equation(pair,!!j))}</div></div>`).join('')}</div>
-      <p>${l.why}</p>
+      <p>${notationText(l.why)}</p>
       <div class="lawProof"><h3>Проверь равенство</h3>
       <p>Нажми на кнопку, чтобы включить элемент <i>t</i> в множество или убрать его. Сравни, что получается слева и справа от знака равенства.</p>
       <div class="lawBits">${vars.map((v,j)=>`<button type="button" aria-pressed="false" onclick="Laws.toggle(${1<<(vars.length-1-j)})"></button>`).join('')}</div>
@@ -145,7 +144,7 @@ const Laws = (() => {
       <table><thead><tr>${vars.map(v=>`<th>${v}</th>`).join('')}<th>Слева</th><th>Справа</th></tr></thead>
       <tbody>${rows.map(r=>`<tr>${[...Object.values(r.bits),...r.results].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p>Оба последних столбца совпадают во всех строках. Любой элемент универсума попадает в одну из этих строк, поэтому множества тоже равны.</p></details></div>
-      ${l.extra?`<div class="note">${l.extra}</div>`:''}`
+      ${l.extra?`<div class="note">${notationText(l.extra)}</div>`:''}`
     toggle(0)
   }
   function toggle(mask) {

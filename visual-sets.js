@@ -3,7 +3,7 @@ function visualSets(n,k=0){
   const palette=[purple,green,orange],dark=['#5837cd','#077967','#b44811']
   const indices=m=>Array.from({length:m},(_,i)=>i)
   const each=(a,f)=>a.map(f).join('')
-  const txt=(x,y,v,color=ink,size=19,weight=700)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="middle" dominant-baseline="central">${v}</text>`
+  const txt=(x,y,v,color=ink,size=19,weight=700)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="middle" dominant-baseline="central">${notationSVG(v)}</text>`
   const rec=(x,y,a,b,fill=w,stroke=grey,r=10)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`
   const circ=(x,y,r=20,c=purple,f=w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2.5"/>`
   const point=(x,y,v,c=purple,r=20,f=w)=>circ(x,y,r,c,f)+txt(x,y,v,f===purple?w:ink)

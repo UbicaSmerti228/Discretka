@@ -2,14 +2,14 @@ function visualBool(n, k = 0) {
   const purple='#6747e8', green='#15a88c', orange='#e97838', ink='#252440', muted='#62617d', line='#c6c5dc', white='#ffffff'
   const lilac='#ece7ff', mint='#d8f6ee', peach='#ffebdc', pale='#edeef6', teal='#096452', amber='#963a09'
   let body=''
-  const text=(x,y,v,c=ink,s=19,w=750)=>body+='<text x="'+x+'" y="'+(y+s*.345)+'" fill="'+c+'" font-size="'+s+'" font-weight="'+w+'">'+v+'</text>'
+  const text=(x,y,v,c=ink,s=19,w=750)=>body+='<text x="'+x+'" y="'+(y+s*.345)+'" fill="'+c+'" font-size="'+s+'" font-weight="'+w+'">'+notationSVG(v)+'</text>'
   const box=(x,y,w,h,fill=white,edge='none',r=10)=>body+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/>'
   const dot=(x,y,r,fill,edge='none',sw=2)=>body+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+sw+'"/>'
   const path=(d,c=line,sw=3,f='none')=>body+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+sw+'" fill="'+f+'" stroke-linecap="round" stroke-linejoin="round"/>'
   const four=[0,1,2,3], bits=['00','01','10','11']
   function panel(title,labels,captions){
     const caption=captions[k]
-    const svg='<svg viewBox="0 0 480 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'. '+caption+'" text-anchor="middle" font-family="Manrope, Arial, sans-serif">'+body+'</svg>'
+    const svg='<svg viewBox="0 0 480 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+notationLabel(title+'. '+caption)+'" text-anchor="middle" font-family="Manrope, Arial, sans-serif">'+body+'</svg>'
     return {title,labels,svg,caption}
   }
   if(n===26) {

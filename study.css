@@ -32,7 +32,7 @@ body{background:#f7f8fd}
 .sheet p,.read li,.sheet ol{font-size:1.055rem}
 .sheet h2{letter-spacing:-.038em}
 .para{display:flex;align-items:flex-start;gap:15px;margin-top:20px}
-.para span{flex:none;display:grid;place-items:center;width:30px;height:30px;font-weight:800;font-size:.91rem;background:var(--soft);color:#6747d4;border-radius:10px}
+.para>span{flex:none;display:grid;place-items:center;width:30px;height:30px;font-weight:800;font-size:.91rem;background:var(--soft);color:#6747d4;border-radius:10px}
 .para p{margin:0}
 #stage{margin-top:24px;border-radius:20px;overflow:hidden;background:#f8f8fe;border:1px solid #e6e5f6}
 .stage-title,#stage .rail{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px}
@@ -41,7 +41,7 @@ body{background:#f7f8fd}
 .sketch svg{display:block;width:100%;max-width:550px;height:auto;margin:auto}
 .phase{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:18px 10px}
 .phase button{border:1px solid #dedcec;background:white;color:#5a576e;font-size:.89rem;font-weight:700;padding:8px 12px;border-radius:12px;display:inline-flex;gap:8px;align-items:center}
-.phase button span{font-size:.79rem;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ebe7fc;color:#6446da}
+.phase button>span:not(.overbar){font-size:.79rem;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ebe7fc;color:#6446da}
 .phase button[aria-pressed=true]{background:var(--p);color:white;border-color:var(--p);box-shadow:0 3px 10px #6844d821}
 .phase button:hover{border-color:var(--p)}
 .explain{padding:0 24px;min-height:3.4em;font-size:1.02rem;line-height:1.7}
@@ -57,7 +57,7 @@ body{background:#f7f8fd}
 .quick .link{display:inline-block;margin-top:14px}
 .word{display:grid;grid-template-columns:155px 1fr 54px;gap:14px;align-items:center;padding:20px 24px}
 .word+.word,.entry+.entry{border-top:1px solid var(--line)}
-.word span{font-weight:750;color:#5a40c4;font-size:1.1rem}
+.word>span{font-weight:750;color:#5a40c4;font-size:1.1rem}
 .word p,.quick .word p{color:#58576e;font-size:.94rem;margin:5px 0 0;line-height:1.6}
 .word:hover,.entry:hover{background:#faf9ff}.word small{text-align:right}
 .entry{margin:0;padding:16px 24px}.entry .link{display:inline-block;margin-top:14px}
@@ -77,11 +77,11 @@ nav a{padding:10px 5px;flex-direction:column;gap:3px;flex:auto;font-size:.79rem}
 .chapter .tag{font-size:.67rem;max-width:72%}.chapter h1{font-size:1.55rem;letter-spacing:-.035em;overflow-wrap:anywhere}.chapter{padding:18px 14px;border-radius:17px}.chapter img{width:24%;right:0}
 .return,.return .pair{font-size:.84rem;gap:4px}.return{margin-bottom:7px}
 .read .sheet{padding:18px 15px}.sheet p,.read li,.sheet ol{font-size:1rem}
-.para{gap:9px}.para span{width:23px;height:24px;border-radius:7px;margin-top:2px}
+.para{gap:9px}.para>span{width:23px;height:24px;border-radius:7px;margin-top:2px}
 #stage{margin:18px -8px 0;border-radius:14px}.stage-title,#stage .rail{padding:15px 12px}
 .stage-title h3{font-size:1rem}.stage-title .small{font-size:.8rem}
 .phase{padding:13px 6px;gap:5px}.phase button{padding:7px 10px;font-size:.82rem;gap:4px}
-.phase button span{display:none}.explain{padding:0 12px;font-size:.95rem;min-height:5.1em}
+.phase button>span:not(.overbar){display:none}.explain{padding:0 12px;font-size:.95rem;min-height:5.1em}
 .paper{padding:14px 8px}.eq{font-size:.93rem}
 .word{grid-template-columns:1fr 45px;gap:8px;padding:14px 10px}.word div{grid-column:1/3;grid-row:2}.entry{padding:14px}
 }
@@ -97,3 +97,7 @@ nav a{padding:10px 5px;flex-direction:column;gap:3px;flex:auto;font-size:.79rem}
 .posttable .minus,.mxt .hit{color:#096450;background:#daf5ec;font-weight:800}
 .lab .posttable td,.lab .posttable th,.lab .mxt td,.lab .mxt th{padding:7px 2px}
 @media(max-width:440px){.posttable,.mxt{font-size:.875rem}}
+
+.overbar{display:inline-block;white-space:nowrap;position:relative;line-height:1.04;vertical-align:baseline;padding:.08em .04em 0;letter-spacing:normal}
+.overbar::before{content:'';position:absolute;top:0;left:0;right:0;border-top:max(1px,.07em) solid currentColor}
+.overbar:has(.overbar){padding-top:.21em}

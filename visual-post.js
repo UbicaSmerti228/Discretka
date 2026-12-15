@@ -3,7 +3,7 @@ function visualPost(n,k=0){
   const pale='#ede9ff', mint='#dcf7ee', peach='#ffeadb', teal='#076952', rust='#a5430b'
   let draw=''
   function text(x,y,value,color=ink,size=19,weight=700){
-    draw+='<text x="'+x+'" y="'+(y+size*.34)+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+value+'</text>'
+    draw+='<text x="'+x+'" y="'+(y+size*.34)+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+notationSVG(value)+'</text>'
   }
   function box(x,y,w,h,fill=white,s=edge,r=10,sw=1.6){
     draw+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+s+'" stroke-width="'+sw+'"/>'
@@ -135,7 +135,12 @@ function visualPost(n,k=0){
     tag(363,112,66,'НЕ',k===2?green:gray,k===2?mint:white,44,19)
     text(450,112,k===2?'f':'?',k===2?teal:gray,23)
     if(k>0)text(261,161,'¬x ∧ ¬y',vio,19)
-    text(240,205,['Инвертируем оба входа','Оба входа равны нулю?','¬(¬x ∧ ¬y) = x ∨ y'][k],k===2?teal:ink,21)
+    if(k===2){
+      // Вложенные SVG-декорации сливаются, поэтому общую черту рисуем выше.
+      text(198,205,'¬x ∧ ¬y',teal,21)
+      line('M169 184 H227',teal,2)
+      text(277,205,'= x ∨ y',teal,21)
+    }else text(240,205,k?'Оба входа равны нулю?':'Инвертируем оба входа',ink,21)
     return result('Как растёт замыкание',['Отрицания','Проверка И','Новое ИЛИ'],[
       'В исходном наборе есть только И и НЕ. Используем НЕ дважды на разных входах. Получаем ¬x и ¬y.',
       'Передаём обе инверсии на вход И. Сигнал равен единице только при двух исходных нулях. Это ровно тот случай, когда ИЛИ должно дать ноль.',
