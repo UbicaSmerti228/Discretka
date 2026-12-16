@@ -45,7 +45,7 @@ const Laws = (() => {
       'Разделим A на две части по признаку B. Собрав обе части, получим A. В первой формуле вынеси x за скобки. Внутри останется y ∨ ¬y = 1, затем x ∧ 1 = x.',
       [[or(and(x,y),and(x,not(y))),x],[and(or(x,y),or(x,not(y))),x]],
       'Это шаг аналитической минимизации из вопроса № 38. Оба слагаемых должны различаться ровно одним знаком отрицания.'),
-    law('Сложение по модулю 2','Одинаковые слагаемые сокращаются парами',
+    law('Сложение по модулю 2 (XOR)','Одинаковые слагаемые сокращаются парами',
       'Симметрическая разность оставляет элементы, которые входят ровно в одно из двух множеств. Если множества совпадают, таких элементов нет. Прибавление единицы меняет бит на противоположный.',
       [[xor(x,x),0],[xor(x,1),not(x)]],
       'В базисе Жегалкина отличай сумму от произведения. При x = 1 сумма x ⊕ x даёт 0, а произведение x · x даёт 1.'),
@@ -104,7 +104,7 @@ const Laws = (() => {
       <div class="lawTop"><div><div class="tag">Вопросы 2, 31 и 33</div><h1>Свойства операций</h1></div>
       <a class="btn" href="#laws/practice">${icon('quiz',18)} Узнай закон по формуле</a></div>
       <p class="sub">Выбери закон и сравни две его записи. Для любого элемента <i>t</i> из универсума <i>U</i> запиши 1, если он входит в множество, и 0, если нет.</p>
-      <div class="lawLegend">${['∪ &nbsp; ИЛИ &nbsp; ∨','∩ &nbsp; И &nbsp; ∧',notationText('Aᶜ  ·  НЕ  ·  ¬x'),'△ &nbsp; Исключающее ИЛИ &nbsp; ⊕','∅ &nbsp; 0','U &nbsp; 1'].map(s=>'<span>'+s+'</span>').join('')}</div>
+      <div class="lawLegend">${['∪ &nbsp; ИЛИ &nbsp; ∨','∩ &nbsp; И &nbsp; ∧',notationText('Aᶜ  ·  НЕ  ·  ¬x'),'△ &nbsp; XOR (исключающее ИЛИ) &nbsp; ⊕','∅ &nbsp; 0','U &nbsp; 1'].map(s=>'<span>'+s+'</span>').join('')}</div>
       <div class="lawGrid"><div class="lawList" role="group" aria-label="Законы">${list.map((l,i)=>`<button onclick="Laws.pick(${i})" aria-pressed="${i===current}"><span>${num(i+1)}</span>${l.name}</button>`).join('')}</div>
       <label class="lawSelect">Выбери свойство<select onchange="Laws.pick(+this.value)">${list.map((l,i)=>`<option value="${i}" ${current===i?'selected':''}>${num(i+1)} · ${l.name}</option>`).join('')}</select></label>
       <section id="lawStudy" class="sheet"></section></div>
