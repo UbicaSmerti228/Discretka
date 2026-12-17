@@ -1,5 +1,6 @@
 const $=q=>document.querySelector(q),app=$('#app')
 const icons={
+tickets:'M4 4h16a1 1 0 0 1 1 1v5a2 2 0 0 0 0 4v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 0 0-4V5a1 1 0 0 1 1-1ZM15 4v2m0 5v2m0 5v2M7 9h4m-4 5h3',
 guide:'M4 5q0-2 2-2h14v18H6q-2 0-2-2zM4 18q0-2 2-2h14M9 7h6M9 11h4',
 course:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14',
 quiz:'M9 3h6M12 3v6l7.5 10A1.3 1.3 0 0 1 18 21H6a1.3 1.3 0 0 1-1.5-2L12 9M9 14h6',
@@ -38,9 +39,9 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.r
 let S={stars:[],done:[],wrong:[],passed:[],last:1},route,part,search='',unit=-1
 try{Object.assign(S,JSON.parse(localStorage.discretika42||'{}'))}catch{}
 function save(){try{localStorage.discretika42=JSON.stringify(S)}catch{$('footer span').textContent='Хранилище браузера недоступно'}statusBar()}
-const nav={course:'Курс',quiz:'Тренажёр',guide:'Справочник',exam:'Пробный зачёт'}
+const nav={course:'Курс',quiz:'Тренажёр',guide:'Справочник',tickets:'Билеты',exam:'Пробный зачёт'}
 function statusBar(){
-$('nav').innerHTML=Object.entries(nav).map(([k,v])=>`<a href="#${k}" class="${(route=='lesson'?'course':route=='laws'?'guide':route)==k?'on':''}">${icon(k)}${v}</a>`).join('')
+$('nav').innerHTML=Object.entries(nav).map(([k,v])=>`<a href="#${k}" class="${(route=='lesson'?'course':route=='laws'?'guide':route)==k?'on':''}">${icon(k)}${k==='exam'?'<span><span class="examLong">Пробный </span>зачёт</span>':v}</a>`).join('')
 $('#status').innerHTML=`<a class="icon ${route=='stars'?'on':''}" href="#stars" title="Закладки" aria-label="Закладки">${icon('save',20,route=='stars')}</a><a href="#progress" class="pair" title="Мой прогресс"><i class="ring" style="--pct:${S.done.length/42*100}%"></i>${S.done.length} из 42</a>`
 }
 const illustration=`<div class="art" aria-hidden="true"><svg viewBox="0 0 600 360" fill="none" stroke="#9582e6" stroke-width="1.5">
@@ -106,6 +107,7 @@ S.ticket={ids:shuffle(L.map(l=>l.n)).slice(0,3),notes:['','',''],checked:false};
 function exam(){
 let t=S.ticket
 app.innerHTML=`<div class="narrow"><h1>Пробный зачёт</h1><p class="sub">Три разных вопроса из всего списка. Два ответа вслух, один письменно. Формат назначается автоматически.</p>
+<a class="lawBanner" href="#tickets"><span class="lawArt">${icon("tickets",26)}</span><span><b>Экзаменационные билеты УГНТУ</b><small>13 билетов с решениями</small></span><span class="lawGo">Открыть</span></a>
 ${!t?`<div class="sheet"><h2>Готов к репетиции?</h2><p>Приготовь лист бумаги или пиши прямо здесь. После ответа открой образцы и оцени себя по каждому вопросу.</p><div class="actions"><button class="btn" onclick="draw()">Получить билет</button></div></div>`:t.ids.map((n,j)=>{
 let l=lesson(n)
 return `<div class="sheet u${l.u}"><div class="flex"><span class="badge">${icon(j==2?'pen':'mic',17)} ${j==2?'Письменно':'Устно'} · № ${n}</span></div><h3>${l.topic}</h3><textarea aria-label="Ответ на вопрос ${n}" style="min-height:${j==2?200:80}px" placeholder="${j==2?'Запиши определение, формулу и пример':'Тезисы для устного ответа (по желанию)'}" oninput="S.ticket.notes[${j}]=this.value;save()">${esc(t.notes[j])}</textarea>${t.checked?`<details><summary>Образец ответа</summary>${answer(l)}<div class="note">${notationText(l.pitfall)}</div></details><div class="actions"><a href="#lesson/${n}" class="link">Открыть урок</a><div class="pair">${star(n)} Закладка</div></div>`:''}</div>`}).join('')}
@@ -116,17 +118,18 @@ app.innerHTML=`<div class="narrow"><h1>Мой прогресс</h1><div class="s
 }
 function render(){
 let prev=route;[route,part]=location.hash.slice(1).split('/')
-if(!['quiz','guide','laws','exam','stars','progress','lesson'].includes(route)||route=='lesson'&&!lesson(+part))route='course'
+if(!['quiz','guide','laws','tickets','exam','stars','progress','lesson'].includes(route)||route=='lesson'&&!lesson(+part))route='course'
 if(route!='course'||prev!='lesson'){search='';unit=-1}
 statusBar()
 if(route=='lesson')lessonPage(lesson(+part))
 else if(route=='guide')guide()
 else if(route=='laws')Laws.page()
 else if(route=='quiz')quiz()
+else if(route=='tickets')Tickets.render(part)
 else if(route=='exam')exam()
 else if(route=='progress')progress()
 else home()
-document.title=(route=='lesson'?lesson(+part).title:route=='laws'?'Свойства операций':nav[route]||'Мой курс')+' · Дискретика'
+document.title=(route=='lesson'?lesson(+part).title:route=='laws'?'Свойства операций':route=='tickets'?Tickets.title():nav[route]||'Мой курс')+' · Дискретика'
 scrollTo(0,0)
 }
 window.onhashchange=render
