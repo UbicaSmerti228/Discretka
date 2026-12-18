@@ -151,7 +151,9 @@ const Tickets = (() => {
   function question(ticket, i, compact = false) {
     const written = i===2
     const prompt = ticket.questions[i]
-    return `<section class="tk-task">
+    // Контекст нужен для неоднозначных обозначений в тексте и формулах.
+    const topic = ticket.lessons[i] ?? ({1:20,2:38,'3a':22,'3b':2,4:37,5:18,6:13,7:29,8:15,9:31,12:4,13:8,14:6,18:35})[ticket.id]
+    return `<section class="tk-task" data-gl-lesson="${topic||0}">
       <div class="tk-heading"><span class="tk-index">${i+1}</span><div class="tk-mode ${written?'tk-written':''}">${icon(written?'pen':'mic',16)}${written?'Письменно':'Устно'}</div>${compact?'':mark(ticket,i)}</div>
       <h3>${math(prompt)}</h3>
       ${written?`<div class="tk-text">${given(ticket)}</div>
