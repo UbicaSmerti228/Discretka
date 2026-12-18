@@ -161,7 +161,7 @@ const Tickets = (() => {
       ${hint(ticket,i)}
       <details class="tk-answer"><summary><span>Показать ${written?'решение':'ответ'}</span><span>Скрыть ${written?'решение':'ответ'}</span>${glyph('down')}</summary>
         <div class="tk-text">${math(ticket.answers[i])}
-        ${written?'':`<a class="tk-lesson" href="#lesson/${ticket.lessons[i]}">${icon('course',18)} Перейти к уроку № ${ticket.lessons[i]}${glyph('right')}</a>`}
+        ${written||compact?'':`<a class="tk-lesson" href="#lesson/${ticket.lessons[i]}">${icon('course',18)} Перейти к уроку № ${ticket.lessons[i]}${glyph('right')}</a>`}
         </div></details>
     </section>`
   }
@@ -234,13 +234,26 @@ const Tickets = (() => {
     }
   }
   // В экспресс-курсе используем те же условия, разборы и черновики.
+  function oral(root,id,i) {
+    const t=tickets.find(t=>t.id===id)
+    root.innerHTML=question(t,i,true)
+    focusTables()
+  }
   function embed(root, id, full) {
     const ticket = tickets.find(t => t.id === id)
-    root.innerHTML = (full ? [0,1,2] : [2]).map(i => question(ticket,i,true)).join('')
+    const theory = () => [0,1].map(i=>question(ticket,i,true)).join('')
+    root.innerHTML = full ? theory()+question(ticket,2,true) :
+      question(ticket,2,true)+'<details class="tk-theory"><summary>Оба устных вопроса этого билета '+glyph('down')+'</summary><div></div></details>'
+    const extra=root.querySelector('.tk-theory')
+    if (extra) extra.ontoggle=()=>{
+      if (!extra.open || extra.lastElementChild.hasChildNodes()) return
+      extra.lastElementChild.innerHTML=theory()
+      focusTables()
+    }
     PaperPractice.bind(root.querySelector('.tk-practice'),id)
     root.querySelector('textarea').oninput = e => write(id,{notes:e.target.value})
     focusTables()
     warnStorage()
   }
-  return {render, embed, title:()=>current?'Билет № '+current.number:'Быстрый повтор'}
+  return {render, embed, oral, title:()=>current?'Билет № '+current.number:'Быстрый повтор'}
 })()

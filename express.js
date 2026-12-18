@@ -229,10 +229,10 @@ const Express = (() => {
   function training() {
     const photographed = new Set(examPapers.tickets.flatMap(t=>t.lessons))
     const extra = L.filter(l=>!photographed.has(l.n))
-    return `<section class="xp-extra">
+    return `<section class="xp-extra" data-place="variants">
       <h2>Вся программа · 21 учебный вариант</h2>
       <p>Это тренировочные задания, составленные по программе. В ${examPapers.tickets.length} билетах с фото среди устных вопросов отсутствуют ${extra.length} тем. Они отмечены ниже. Пройди сначала эти варианты.</p>
-      ${fold('Какие темы добавить к билетам с фото?',extra.map(l=>`<p><a class="link" href="#lesson/${l.n}">${l.n}. ${l.title}</a></p>`).join(''))}
+      ${fold('Какие темы добавить к билетам с фото?',extra.map(lessonLink).join(''))}
       <p id="xp-total" role="status"></p>
       <button class="btn" id="xp-random">Выбрать вариант</button>
       <div class="xp-list">${variants.map(([x,y,q,a],i)=>{
@@ -242,7 +242,7 @@ const Express = (() => {
           <summary><span>Тренировка ${num(i+1)} · Темы ${x} и ${y}${missing?'<em>Дополнительные темы</em>':''}</span></summary>
           <div class="xp-read">
             ${pair.map((l,j)=>`<p><b>${j+1}. Устно.</b> ${notationText(l.topic)}</p>
-              ${fold('Образец ответа',`<div data-model="${l.n}"></div>`+`<p><a class="link" href="#lesson/${l.n}">Урок № ${l.n}</a></p>`)}`).join('')}
+              ${fold('Образец ответа',`<div data-model="${l.n}"></div>`+lessonLink(l))}`).join('')}
             <p><b>3. Письменно.</b> ${notationText(q)}</p>${solution(a)}
             ${mark('variant'+i,'Ответил самостоятельно')}
           </div></details>`
@@ -299,19 +299,157 @@ const Express = (() => {
       ['S и M','Для S ответы на противоположных наборах должны быть противоположны. Для M при замене нулей на единицы ответ не должен уменьшаться.'],
       ['L и критерий Поста','В упрощённом полиноме Жегалкина линейной функции нет произведений разных переменных. Для полноты системы нужен хотя бы один выход из каждого из пяти классов.']]
   ]
+  // Тексты, схемы и задания берём из тех же источников, что и полный курс.
+  const lessonLink = l => `<button class="link xp-tolesson" data-open-topic="${l.n}">№ ${l.n} · ${l.title}</button>`
+  function vocabulary(n) {
+    const group = n <= 12 ? [0,2,9,10] : n <= 25 ? [14,15,16,18] : [20,21,22,23,24,25,30]
+    const ids = new Set([...symbols.flatMap((s,i)=>s[3]===n?[i]:[]), ...group])
+    const list = [...ids].map(i=>{
+      const [sym,name,text] = symbols[i]
+      return `<div><dt>${notationText(sym)} · ${esc(name)}</dt><dd>${notationText(text)}</dd></div>`
+    }).join('')
+    return fold('Как читать обозначения',`<dl class="xp-terms">${list}</dl>`)
+  }
   function guided(l) {
     const [example,question,reply] = expressNotes[l.n]
+    const matches = examPapers.tickets.filter(t=>t.lessons.includes(l.n))
     return `<div class="xp-understand">
-        <b>Начни с примера</b><p>${notationText(example)}</p>
-        <details class="xp-show"><summary>Разобрать пример на схеме</summary>
-          <div class="xp-stage" data-stage="${l.n}"></div></details>
-        ${fold('Разобрать по шагам',l.steps.map(s=>'<p>'+notationText(s)+'</p>').join('')+
-          '<ol>'+l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')+'</ol>')}
-        ${fold('Что записать в тетрадь','<div data-equation="'+l.n+'"></div>')}
+        <p class="xp-intro">${notationText(l.intro)}</p>
+        <div class="xp-example"><b>На примере</b><p>${notationText(example)}</p></div>
+        ${vocabulary(l.n)}
+        <h3>Как это работает</h3>
+        ${l.steps.map((s,i)=>`<div class="para"><span>${i+1}</span><p>${notationText(s)}</p></div>`).join('')}
+        <div class="formula">${notationText(l.formula)}</div>
+        <div class="xp-show"><div class="xp-stage" data-stage="${l.n}"></div></div>
+        <h3>Решение по шагам</h3>
+        <ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>
+        <div data-equation="${l.n}"></div>
+        ${Laws.reference(l.n)}
+        <p class="xp-trap"><b>На чём легко ошибиться.</b> ${notationText(l.pitfall)}</p>
+        <details class="xp-try"><summary>Попробуй сам · интерактивное задание</summary><div data-lab="${l.n}"></div></details>
       </div>
-      <div class="xp-say"><b>${icon('mic',18)} Ответь без подсказки</b>
+      <div class="xp-say"><b>${icon('mic',18)} Устный зачёт</b>
+        <p>${notationText(l.topic)}</p>
+        ${fold('Сверить с образцом',`<p>${notationText(l.brief)}</p><p>${notationText(l.eg)}</p>`)}
+        <p><b>Дополнительный вопрос</b></p>
         <p>${notationText(question)}</p>${solution(reply)}
-        ${mark('oral'+l.n,'Могу объяснить своими словами')}</div>`
+        ${mark('oral'+l.n,'Могу объяснить своими словами')}</div>
+      ${matches.map(t=>fold('Билет № '+t.number+' · вопрос с фото',`<div class="tk" data-oral="${t.id}" data-question="${t.lessons.indexOf(l.n)}"></div>`)).join('')}
+      <h3>Проверь себя</h3>`
+  }
+
+  const jump = (node, focus=node) => {
+    if (!focus.hasAttribute('tabindex') && !focus.matches('summary,button')) focus.tabIndex=-1
+    focus.focus({preventScroll:true})
+    node.scrollIntoView({block:'start'})
+  }
+  function openTopic(n,taskId) {
+    const node=app.querySelector('[data-topic="'+n+'"]')
+    if (!node) return
+    const group=node.closest('.xp-archive')
+    if (group) group.open=true
+    node.open=true
+    prepare(node)
+    const target=taskId && node.querySelector('[data-id="'+taskId+'"]')
+    if (target) jump(target)
+    else jump(node,node.querySelector('summary'))
+  }
+  function prepare(node) {
+    if (node.dataset.ready) return
+    const n=+node.dataset.topic
+    step(n)
+    node.querySelector('[data-equation]').innerHTML=notation(n)
+    node.dataset.ready='true'
+  }
+  function directory(day,d) {
+    const rows = day.blocks.map(b=>`<optgroup label="${b.name}">${L.slice(b.from-1,b.to).map(l=>
+      `<option value="${l.n}">${num(l.n)} · ${l.title}</option>`).join('')}
+      <option value="paper${b.from}">Задача на бумаге · ${b.name}</option></optgroup>`).join('')
+    return `<div class="xp-toolbar">
+      <select aria-label="Содержание дня">
+        <option value="">Содержание дня</option>
+        <option value="start">Разминка</option>${rows}
+        <option value="speak">Пять вопросов вслух</option>
+        <option value="tasks">${d===4?'Репетиция зачёта':'Задачи из билетов'}</option>
+        ${day.practice.map(id=>`<option value="ticket${id}">№ ${ticket(id).number} · ${labels[id]}</option>`).join('')}
+        ${d===4?'<option value="variants">21 учебный вариант</option><option value="archive">Уроки дней 1–3</option>':''}
+        <option value="mistakes">Работа над ошибками</option>
+        <option value="final">Проверка дня</option>
+      </select>
+      <button class="btn" id="xp-resume"></button>
+    </div>`
+  }
+  function bindDay(day,d) {
+    const root=$('.xp'), resume=$('#xp-resume')
+    const s=state()
+    s.lastTopic ||= {}
+    const setResume=()=>{
+      const list=topics(day)
+      const last=list.find(l=>l.n===s.lastTopic[d])
+      const target=last || list.find(l=>!S.done.includes(l.n)) || list[0]
+      resume.textContent=(last?'К теме № ':'Начать с № ')+target.n
+      resume.title=target.title
+      resume.onclick=()=>openTopic(target.n)
+    }
+    setResume()
+    root.querySelector('select').onchange=e=>{
+      const id=e.target.value
+      e.target.selectedIndex=0
+      if (!id) return
+      if (+id) return openTopic(+id)
+      const section=root.querySelector('[data-place="'+id+'"]')
+      if (section.matches('details')) section.open=true
+      jump(section,section.matches('details')?section.querySelector('summary'):section)
+    }
+    root.addEventListener('click',e=>{
+      const work=e.target.closest('[data-work]')
+      if (work) return openPaper(work.dataset.work)
+      const button=e.target.closest('[data-open-topic]')
+      if (button) openTopic(+button.dataset.openTopic,button.dataset.retry)
+    })
+    root.addEventListener('toggle',e=>{
+      const node=e.target
+      if (!node.open || !node.isConnected) return
+      if (node.dataset.topic) {
+        prepare(node)
+        if (!node.closest('.xp-archive')) {
+          s.lastTopic[d]=+node.dataset.topic
+          save()
+          setResume()
+        }
+      }
+      const target=node.querySelector(':scope > [data-lab],:scope > [data-oral]')
+      if (!target || target.hasChildNodes()) return
+      if (target.dataset.lab) lab(+target.dataset.lab,target)
+      else Tickets.oral(target,target.dataset.oral,+target.dataset.question)
+    },true)
+    root.querySelectorAll('[data-topic]').forEach(node=>{
+      const next=node.nextElementSibling
+      const button=node.querySelector('.xp-next')
+      const archive=node.closest('.xp-archive')
+      button.textContent=next?'Следующая тема →':archive?'К повторению →':'К задаче на бумаге →'
+      button.onclick=()=>{
+        node.open=false
+        if (next) openTopic(+next.dataset.topic)
+        else jump(archive?$('#xp-review'):node.closest('.xp-block').querySelector('.xp-paper'))
+      }
+    })
+  }
+  function mistakes() {
+    const day=days[state().day-1]
+    const visible=day.practice.length?topics(day):L
+    const ids=S.wrong.filter(id=>visible.some(l=>l.n===+id.split('.')[0]))
+    $('#xp-errors').innerHTML=ids.length?ids.map(id=>{
+      const [n,j]=id.split('.')
+      return `<button class="xp-fix" data-open-topic="${n}" data-retry="${id}"><b>№ ${n} · ${lesson(n).title}</b><span>${notationText(lesson(n).quiz[j][0])}</span></button>`
+    }).join(''):'<p>Ошибок для повтора пока нет. Если ошибёшься в тесте, здесь появится кнопка возврата к этому заданию.</p>'
+  }
+  function archive() {
+    return `<section data-place="archive"><h2>Уроки первых трёх дней</h2>
+      <p>Открой любую тему для повторения. Здесь доступны и схемы, и задания.</p>
+      ${days.slice(0,3).map((day,i)=>`<details class="xp-archive"><summary>День ${i+1} · ${day.title}</summary>
+        <div class="xp-list">${topics(day).map(row).join('')}</div></details>`).join('')}
+    </section>`
   }
 
   // Устный ответ оценивается отдельно от двух тестовых вопросов.
@@ -356,56 +494,89 @@ const Express = (() => {
     <summary><span class="xp-num">${num(l.n)}</span><span>${l.title}</span><small></small></summary>
     <div class="xp-read">
       ${guided(l)}
-      <b>Как ответить устно</b><p>${notationText(l.brief)}</p>
-      <div class="formula">${notationText(l.formula)}</div><p>${notationText(l.eg)}</p>
-      <p class="xp-trap"><b>Обрати внимание.</b> ${notationText(l.pitfall)}</p>
-      <a class="link" href="#lesson/${l.n}">Полный урок со схемами →</a>
       ${[0,1].map(j=>task(key(l.n,j))).join('')}
       <div class="xp-result" role="status"></div>
+      ${related(l.n)}
       <button class="link xp-next">Дальше →</button>
     </div></details>`
   function block(b) {
     return `<section class="xp-block">${title(b.name,b.min)}
       <div class="xp-list">${L.slice(b.from-1,b.to).map(row).join('')}</div>
-      <div class="xp-paper"><b>${icon('pen',17)} На бумаге</b>
+      <div class="xp-paper" data-place="paper${b.from}"><b>${icon('pen',17)} На бумаге</b>
         <p>${notationText(b.ask)}</p>${fold('Подсказка','<p>'+notationText(b.hint)+'</p>')}
         ${solution(b.answer)}${mark('b'+b.from,'Решил без подсказки')}
       </div></section>`
   }
+  // Письменная часть часто относится к другому разделу, чем оба устных вопроса.
+  const methods = {
+    '3b': [2,'Сначала проверь включение. Если одна область целиком лежит внутри другой, симметрическая разность оставляет только внешнюю часть.'],
+    '12': [4,'Вычисли каждую разность отдельно. Помни, что декартово произведение с пустым множеством пусто. Чтобы опровергнуть тождество, хватит одного контрпримера.'],
+    '13': [8,'Запиши определение каждого свойства через пары. Для равенства множеств проверь включение в обе стороны.'],
+    '14': [6,'Перебирай b, вычисляй b² и проверяй, входит ли результат в M. Для обратного отношения поменяй координаты местами.'],
+    '6': [13,'Сделай по строке для каждой вершины. Для каждого ребра прибавь по единице обоим концам. Проверь сумму степеней по формуле 2m.'],
+    '8': [15,'Сначала выпиши рёбра выбранного суграфа. Ими подпиши строки и столбцы. Для двух разных рёбер ставь единицу, если есть общий конец.'],
+    '5': [18,'Раздели вершины на две непустые группы и выпиши каждое ребро между группами. Для разделяющего множества проверь, какие вершины нужно удалить для потери связности.'],
+    '1': [20,'Для n вершин в остове должно быть n − 1 ребро. Убирай по одному ребру цикла и проверяй, что все вершины всё ещё связаны.'],
+    '3a': [22,'Сначала проверь связность и сосчитай нечётные степени для обхода рёбер. Для обхода вершин отдельно проверь листья и попробуй построить путь без повторов.'],
+    '7': [29,'Начни с одинакового набора для обеих частей. Выполняй операции от внутренних скобок к внешним. Если ответы различаются, у тебя есть контрпример.'],
+    '9': [31,'Замени штрих Шеффера на отрицание И, а стрелку Пирса на отрицание ИЛИ. Проверь, могут ли оба множителя первого произведения одновременно дать единицу.'],
+    '18': [35,'Перебери bc в порядке 00, 01, 10, 11. В каждой строке оставь a свободной. Умножь результат на условие этой строки и соедини произведения через ИЛИ.'],
+    '4': [37,'Выпиши все наборы, где функция равна 1. Для каждой такой строки запиши произведение всех переменных. Над переменными со значением 0 поставь черту.'],
+    '2': [38,'Расположи метки карты Карно в порядке 00, 01, 11, 10. Собирай прямоугольники из единиц, учитывая соседство через край. Оставляй только неизменные переменные.']
+  }
+  function related(n) {
+    return Object.entries(methods).filter(([,v])=>v[0]===n).map(([id])=>
+      `<button class="xp-related" data-work="${id}">Задача из билета № ${ticket(id).number} · ${labels[id]} →</button>`
+    ).join('')
+  }
+  function openPaper(id) {
+    const node=app.querySelector('[data-place="ticket'+id+'"]')
+    const bank=node.closest('.xp-all-papers')
+    if (bank) bank.open=true
+    node.open=true
+    jump(node,node.querySelector('summary'))
+  }
+
   function paper(id, full = false) {
     const name = full ? 'Билет № '+ticket(id).number : '№ '+ticket(id).number+' · '+labels[id]
-    return `<details class="xp-topic xp-ticket">
+    return `<details class="xp-topic xp-ticket" data-place="ticket${id}">
       <summary><span>${name}</span></summary>
       <div class="xp-read">
+        ${methods[id]?fold('Как подойти к задаче',`<p>${notationText(methods[id][1])}</p>${lessonLink(lesson(methods[id][0]))}`):''}
         <div class="tk" data-paper="${id}" data-full="${full}"></div>
         ${mark((full?'exam':'work')+id,full?'Ответил на все три вопроса самостоятельно':'Решил самостоятельно')}
-        <a class="link" href="#tickets/${id}">Открыть билет № ${ticket(id).number} →</a>
+
       </div></details>`
   }
   function practice(day) {
-    if (day.practice.length) return `<section>${title('Задачи из билетов',day.practiceMin)}
-      <p>Начни с первых двух задач. Остальные реши, если останется время. Сначала запиши решение, затем проверь ключевой шаг и сверь ход решения.</p>
+    if (day.practice.length) return `<section data-place="tasks">${title('Задачи из билетов',day.practiceMin)}
+      <p>Начни с первых двух задач. Остальные реши, если останется время. Сначала запиши решение, затем проверь ключевой шаг. Если застрял, открой «Как подойти к задаче».</p>
       <div class="xp-list">${day.practice.map(id=>paper(id)).join('')}</div></section>`
-    return `<section>${title('Репетиция зачёта',90)}
+    return `<section data-place="tasks">${title('Репетиция зачёта',90)}
       <p>Выбери два учебных варианта и один билет с фото. На каждый отведи 10 минут подготовки, 5 минут на устный ответ и 5 минут на сверку. За оставшиеся 30 минут исправь ошибки. Для каждой темы приведи свой пример.</p>
       <div class="xp-mode"><button class="link" id="xp-jump">К учебным вариантам ↓</button></div>
-      <h3>Билеты с фото · доступно ${examPapers.tickets.length}</h3><p>Это часть набора преподавателя. Вытяни три билета и выбери один из них для репетиции.</p><div id="xp-exam"></div></section>
+      <h3>Билеты с фото · доступно ${examPapers.tickets.length}</h3><p>Это часть набора преподавателя. Выбери любой билет или вытяни три случайных. У каждого вопроса есть подсказка и разбор.</p><div id="xp-exam"></div></section>
       ${training()}
       <section>${title('Повторение',20)}
-        <p id="xp-review"></p>
-        <div class="actions"><a class="link" href="#quiz">Тренажёр ошибок</a><a class="link" href="#tickets/review">Повторить вопросы билетов</a></div>
+        <div id="xp-review"></div>
+        <button class="link" data-return-papers>Повторить билеты с фото ↑</button>
       </section>`
   }
   function exam() {
     const root = $('#xp-exam')
     const ids = state().papers
+    const rest = examPapers.tickets.filter(t=>!ids.includes(t.id))
     root.innerHTML = (ids.length?'<div class="xp-list">'+ids.map(id=>paper(id,true)).join('')+'</div>':'')+
       `<button class="btn">${ids.length?'Вытянуть другую тройку':'Вытянуть три билета'}</button>`
-    root.querySelector('button').onclick = () => {
+    root.insertAdjacentHTML('beforeend',`<details class="xp-all-papers" ${ids.length?'':'open'}>
+      <summary>${ids.length?'Остальные билеты':'Все билеты с фото'} · ${rest.length}</summary>
+      <div class="xp-list">${rest.map(t=>paper(t.id,true)).join('')}</div></details>`)
+    root.querySelector(':scope > button').onclick = () => {
       state().papers = shuffle(examPapers.tickets.map(t=>t.id).filter(id=>!ids.includes(id))).slice(0,3)
       save()
       exam()
-      root.querySelector('summary').focus()
+      const first=root.querySelector('.xp-ticket')
+      jump(first,first.querySelector('summary'))
     }
     bindPapers(root)
   }
@@ -437,11 +608,11 @@ const Express = (() => {
     })
     const oral = $('#xp-count')
     oral.textContent = 'Могу объяснить вслух · '+L.filter(l=>state().marks['oral'+l.n]).length+' из '+L.length
+    mistakes()
     const review = $('#xp-review')
     if (review) {
       const revisits = L.filter(l=>!S.done.includes(l.n)||S.wrong.some(id=>id.split('.')[0]===String(l.n)))
-      review.innerHTML = revisits.length?'Вернись к непройденным темам и ошибкам. '+revisits.map(l=>
-        `<a class="link" href="#lesson/${l.n}" title="${l.title}">№ ${l.n}</a>`).join(' · '):
+      review.innerHTML = revisits.length?'Темы с ошибками и непройденные тесты'+revisits.map(lessonLink).join(''):
         'Все тесты зачтены. Вспомни три определения, в которых сомневался, и приведи по контрпримеру.'
     }
   }
@@ -463,25 +634,28 @@ const Express = (() => {
         <strong>${duration(day)} на основу · ${topics(day).length} ${d===4?'темы':'тем'}</strong>
         <img src="${pictures[d-1]}.webp" alt="">
       </div>
+      ${directory(day,d)}
       <div class="xp-path">
-        ${fold('Как распределить время на четыре дня',`<p>В плане 17 часов на основные задания. Если начинаешь с нуля, заложи ещё 1–2 часа в день на схемы, разбор ошибок и устные ответы. Каждый час делай перерыв на 10 минут сверх плана.</p>
+        ${fold('Как распределить время на четыре дня',`<p>В плане 17 часов на основные задания. Открой «Содержание дня», чтобы перейти прямо к теме или задаче. Кнопка рядом возвращает к последней открытой теме этого дня. Если начинаешь с нуля, заложи ещё 1–2 часа в день на схемы, разбор ошибок и устные ответы. Каждый час делай перерыв на 10 минут сверх плана.</p>
           <ol>${days.map((item,i)=>`<li><a class="link" href="#express/${i+1}">${item.title}</a> · ${duration(item)}</li>`).join('')}</ol>
           <p>Начни с примера, пройди схему и объясни решение вслух. После этого сверь формулировку и реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
         ${fold('Обозначения на сегодня',glossary[d-1].map(([term,text])=>'<p><b>'+term+'</b> · '+text+'</p>').join(''))}
-        <section class="xp-warm">${title('Разминка',15)}<p>${notationText(day.warm[0])}</p>${solution(day.warm[1])}</section>
-        <p class="xp-how">Открой тему, разбери пример и попробуй ответить вслух до того, как заглянешь в решение. В конце каждого блока тебя ждёт задача на бумаге.</p>
+        <section class="xp-warm" data-place="start">${title('Разминка',15)}<p>${notationText(day.warm[0])}</p>${solution(day.warm[1])}</section>
+        <p class="xp-how">В каждой теме есть теория, схема, запись в тетрадь и практика. После разбора ответь вслух и реши два теста. В конце каждого блока тебя ждёт задача на бумаге.</p>
         ${day.blocks.map(block).join('')}
-        <section class="xp-warm"><h2>Пять вопросов вслух</h2>
+        <section class="xp-warm" data-place="speak"><h2>Пять вопросов вслух</h2>
           <p>${d===4?'Вопросы из всех четырёх дней.':'Вопросы по темам этого дня.'} Сначала попробуй ответить без конспекта. На повтор попадут в первую очередь темы без отметки.</p>
           <p class="xp-result" id="xp-count" aria-live="polite"></p>
           <div id="xp-oral"><button class="btn">Начать устный повтор</button></div>
         </section>
         ${practice(day)}
+        ${d===4?archive():''}
+        <section class="xp-warm" data-place="mistakes"><h2>Работа над ошибками</h2><div id="xp-errors"></div></section>
         <div class="tk-alert" role="status"></div>
-        <section class="xp-warm">${title('Проверка дня',15)}<p>${notationText(day.final[0])}</p>
+        <section class="xp-warm" data-place="final">${title('Проверка дня',15)}<p>${notationText(day.final[0])}</p>
           ${solution(day.final[1])}${mark('day'+d,'Могу ответить по памяти')}</section>
         <div class="actions">${d>1?`<a class="link" href="#express/${d-1}">← День ${d-1}</a>`:''}
-          ${d<4?`<a class="btn" href="#express/${d+1}">День ${d+1} · ${days[d].title} →</a>`:'<a class="btn" href="#tickets">Билеты с фото →</a>'}
+          ${d<4?`<a class="btn" href="#express/${d+1}">День ${d+1} · ${days[d].title} →</a>`:'<button class="btn" data-return-papers>К билетам с фото ↑</button>'}
         </div>
       </div>
     </div>`
@@ -489,35 +663,16 @@ const Express = (() => {
       if (e.target.dataset.mark) {
         s.marks[e.target.dataset.mark] = e.target.checked
         if (d===4) countVariants()
+        if (e.target.dataset.mark.startsWith('oral')) refresh()
         save()
       }
     }
     bindPapers(app)
     oralPractice(topics(day),d)
-    app.querySelectorAll('[data-topic]').forEach(node=>{
-      const next = node.nextElementSibling
-      const button = node.querySelector('.xp-next')
-      button.textContent = next ? 'Следующая тема →' : 'К задаче на бумаге →'
-      button.onclick = () => {
-        node.open = false
-        const target = next || node.closest('.xp-block').querySelector('.xp-paper')
-        if (next) next.open = true
-        const focus = next ? next.querySelector('summary') : target
-        if (!next) focus.tabIndex = -1
-        focus.focus({preventScroll:true})
-        target.scrollIntoView({block:'start'})
-      }
-    })
-    app.querySelectorAll('[data-stage],[data-equation]').forEach(node=>{
-      const details=node.parentElement
-      details.ontoggle=()=>{
-        if (!details.open || node.hasChildNodes()) return
-        if (node.dataset.stage) step(+node.dataset.stage)
-        else node.innerHTML=notation(+node.dataset.equation)
-      }
-    })
+    bindDay(day,d)
     if (d===4) {
       exam()
+      app.querySelectorAll('[data-return-papers]').forEach(btn=>btn.onclick=()=>jump($('#xp-exam')))
       countVariants()
       app.querySelectorAll('[data-model]').forEach(node=>{
         const details = node.parentElement

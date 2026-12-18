@@ -139,3 +139,62 @@
 
 .xp-next{margin-top:16px;min-height:42px}
 .xp-topic,.xp-paper{scroll-margin-top:12px}
+
+/* Внутри дня */
+.xp-toolbar{
+  display:flex;align-items:center;gap:10px;max-width:820px;margin:12px auto 0;
+  position:sticky;top:0;z-index:6;background:#f8f9fd;padding:8px 0;
+}
+.xp-toolbar select{border:1px solid #d6d6e7;border-radius:13px;background:white;padding:10px 12px;min-width:0;flex:1;font-weight:700;height:46px;color:#393458}
+.xp-toolbar .btn{flex:none;padding:10px 17px;font-size:.95rem;min-height:46px}
+.xp-toolbar+.xp-path{margin-top:10px}
+.xp [data-place],.xp [data-id],.xp .xp-topic,.xp #xp-exam,.xp #xp-review{scroll-margin-top:74px}
+.xp :focus-visible{scroll-margin-top:80px}
+.xp .xp-read>.xp-understand>.xp-intro{margin:0 0 16px;font-weight:660;font-size:1.04rem;line-height:1.65}
+.xp-example{padding:16px 18px;border-radius:15px;background:#f4f2ff;color:#352875}
+.xp-example p{margin:5px 0 0}
+.xp .xp-read h3{margin:23px 0 8px;font-size:1.15rem;line-height:1.36}
+.xp .xp-read .tk-task h3{font-size:1.04rem;margin-top:12px}
+.xp-read .para p{margin:0;min-width:0;line-height:1.7}
+.xp-read .xp-terms{margin:10px 0}
+.xp-terms>div{padding:11px 0;border-top:1px solid var(--line)}
+.xp-terms dt{color:#493592;font-weight:750}
+.xp-terms dd{margin:5px 0 0}
+.xp-read .xp-try{padding:12px 16px;border:1px solid #ded9fa;border-radius:16px}
+.xp-read .xp-try summary{padding:2px 0}
+.xp-try .lab{overflow-x:auto}
+.xp [data-oral] .tk-task{padding-bottom:0}
+.xp-read .tk details.tk-theory{border-top:1px solid var(--line);padding-top:12px;margin:0 0 12px}
+.xp-read .tk-theory>summary:before{content:'+'}
+.xp-read .tk-theory[open]>summary:before{content:'−'}
+.xp-fix,.xp .xp-tolesson{width:100%;display:block;padding:12px 0;text-align:left;border-bottom:1px solid var(--line)}
+.xp-fix b,.xp-fix span{display:block}
+.xp-fix b{color:#5538c7;margin-bottom:4px}
+.xp #xp-review{margin:14px 0 20px}
+.xp-archive>summary,.xp-all-papers>summary{padding:10px 0}
+.xp-archive>summary{border-top:1px solid var(--line)}
+.xp-archive+.xp-archive{margin-top:4px}
+.xp .xp-read .lab .flex{flex-wrap:wrap}
+.xp .xp-read .xp-try .matrixPair{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.xp .xp-read .lab td{overflow-wrap:normal}
+@media(max-width:540px){
+  .xp-toolbar{gap:7px}
+  .xp-toolbar select,.xp-toolbar .btn{font-size:.84rem;padding:8px;height:44px;min-height:44px;border-radius:11px}
+  .xp-toolbar .btn{padding-inline:11px}
+  .xp .xp-read .xp-try{padding:10px}
+  .xp-read .lab{padding:8px}
+  .xp-read .para{gap:8px}
+  .xp .xp-read .xp-intro{font-size:1rem}
+  .xp-read .xp-example{padding:13px}
+  .xp-read .lab .tab{font-size:.85rem;padding:8px}
+  .xp-read .lab .matrixPair td{padding:3px}
+  .xp-read .lab .matrixPair th{padding:4px}
+  .xp-read .lab .matrixPair svg{width:100%}
+  .xp-read .lab .posttable,.xp-read .lab .mxt{font-size:.8rem}
+  .xp-read .xp-say .xp-mark{align-items:flex-start}
+}
+.xp-related{display:block;color:#5337ba;font-size:.95rem;font-weight:750;border-radius:12px;padding:12px 15px;background:#f2efff;margin-top:18px;width:100%}
+.xp-related:hover{background:#e8e2ff}
+.xp-ticket .xp-read>details:first-child{margin:0 0 14px}
+.xp-ticket .xp-read>details:first-child>summary{padding-block:5px}
+.xp-ticket .xp-read>details:first-child .xp-tolesson{margin-top:5px}

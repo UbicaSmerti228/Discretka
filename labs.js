@@ -1,5 +1,5 @@
-function lab(n){
-let host=$('#lab'), buttons=[]
+function lab(n,host=$('#lab')){
+let buttons=[]
 function btn(label,on,f,a=label){
 let i=buttons.push(f)-1;return `<button type="button" class="tab ${on?'on':''}" aria-label="${notationLabel(a)}" aria-pressed="${!!on}" data-i="${i}">${notationText(label)}</button>`}
 host.onclick=e=>{let b=e.target.closest('button');if(!b)return;let i=+b.dataset.i;buttons[i]();show();host.querySelector('[data-i="'+i+'"]')?.focus({preventScroll:true})}
@@ -28,10 +28,10 @@ const every=g=>v.every(i=>v.every(j=>g(i,j)))
 let re=v.every(i=>f(i,i)),sy=every((i,j)=>!f(i,j)||f(j,i)),an=every((i,j)=>i==j||!f(i,j)||!f(j,i)),tr=every((i,j)=>v.every(k=>!f(i,j)||!f(j,k)||f(i,k)))
 let properties=[['Рефлексивность',re],['Симметричность',sy],['Антисимметричность',an],['Транзитивность',tr],['Эквивалентность',re&&sy&&tr],['Нестрогий порядок',re&&an&&tr]]
 let counts=v.map(i=>v.filter(j=>f(i,j)).length),func=counts.every(c=>c==1)
-let diagram=`<svg viewBox="0 0 310 198" width="310" text-anchor="middle" aria-label="Стрелки для отмеченных пар"><defs><marker id="rHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#795fe4"/></marker></defs>
+let diagram=`<svg viewBox="0 0 310 198" width="310" text-anchor="middle" aria-label="Стрелки для отмеченных пар"><defs><marker id="rHead${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#795fe4"/></marker></defs>
 <text x="52" y="19" fill="#55506e">Строки</text><text x="258" y="19" fill="#55506e">Столбцы</text>
 ${v.map(i=>[52,258].map(x=>`<circle cx="${x}" cy="${51+59*i}" r="20" fill="${x==52?'#6747e8':'#0c846c'}"/><text x="${x}" y="${57+59*i}" font-weight="800" fill="#fff">${i+1}</text>`).join('')).join('')}
-${R.map((z,k)=>z?`<line x1="74" y1="${51+59*Math.floor(k/3)}" x2="235" y2="${51+59*(k%3)}" marker-end="url(#rHead)" stroke="#795fe4" stroke-width="2.7"/>`:'').join('')}</svg>`
+${R.map((z,k)=>z?`<line x1="74" y1="${51+59*Math.floor(k/3)}" x2="235" y2="${51+59*(k%3)}" marker-end="url(#rHead${n})" stroke="#795fe4" stroke-width="2.7"/>`:'').join('')}</svg>`
 table='<div class="matrixPair">'+table+diagram+'</div>'
 let desc='R = '+set(pairs)+'<br>'
 if(n==5||n>=11)desc+=func?(v.every(j=>v.some(i=>f(i,j)))?'Функция и биекция':'Функция, но не биекция'):'Это не функция на всём множестве. В строке '+(counts.findIndex(x=>x!=1)+1)+' должно быть ровно по одной единице, как и в каждой другой строке.'
