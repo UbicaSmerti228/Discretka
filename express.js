@@ -134,6 +134,7 @@ const Express = (() => {
         }
       ],
       "practice": [
+        "18",
         "9",
         "4",
         "2",
@@ -230,7 +231,7 @@ const Express = (() => {
     const extra = L.filter(l=>!photographed.has(l.n))
     return `<section class="xp-extra">
       <h2>Вся программа · 21 учебный вариант</h2>
-      <p>Это тренировочные задания, составленные по программе. В 13 билетах с фото среди устных вопросов отсутствуют ${extra.length} тем. Они отмечены ниже. Пройди сначала эти варианты.</p>
+      <p>Это тренировочные задания, составленные по программе. В ${examPapers.tickets.length} билетах с фото среди устных вопросов отсутствуют ${extra.length} тем. Они отмечены ниже. Пройди сначала эти варианты.</p>
       ${fold('Какие темы добавить к билетам с фото?',extra.map(l=>`<p><a class="link" href="#lesson/${l.n}">${l.n}. ${l.title}</a></p>`).join(''))}
       <p id="xp-total" role="status"></p>
       <button class="btn" id="xp-random">Выбрать вариант</button>
@@ -269,7 +270,8 @@ const Express = (() => {
     '3b':'Проверить равенство множеств', 4:'Построить СДНФ', 5:'Найти разрез',
     6:'Вычислить степени вершин', 7:'Сравнить формулы', 8:'Записать матрицу смежности рёбер',
     9:'Упростить формулу', 12:'Проверить тождество с произведениями',
-    13:'Доказать свойства отношения', 14:'Построить обратное отношение'
+    13:'Доказать свойства отношения', 14:'Построить обратное отношение',
+    18:'Разложить функцию по b и c в ДНФ'
   }
   const ticket = id => examPapers.tickets.find(t => t.id === id)
   const state = () => S.express ||= {day:1, marks:{}, papers:[]}
@@ -282,17 +284,85 @@ const Express = (() => {
   const mark = (id, label) => `<label class="xp-mark"><input type="checkbox" data-mark="${id}" ${state().marks[id]?'checked':''}>${label}</label>`
   const title = (name,min) => `<div class="xp-title"><h2>${name}</h2><span>${min} мин</span></div>`
   const solution = text => fold('Сверить ответ',`<p class="xp-solution">${notationText(text)}</p>`)
+  const glossary = [
+    [['∈ и ⊆','3 ∈ A означает, что 3 — элемент A. Запись {3} ⊆ A означает, что все элементы множества {3} входят в A.'],
+      ['∪, ∩, ∖','Объединение берёт всё из двух множеств, пересечение оставляет общее, A ∖ B оставляет элементы A вне B.'],
+      ['× и →','A × B содержит все пары (x,y) с x из A и y из B. У функции f: A → B каждому входу из A соответствует ровно один выход из B.']],
+    [['G = (V, E)','V — множество вершин, E — множество рёбер. Обычно n обозначает число вершин, m — число рёбер.'],
+      ['Степень и расстояние','Степень считает концы рёбер в вершине. Расстояние считает рёбра в кратчайшем пути.'],
+      ['Эйлер и Гамильтон','Для Эйлера отмечай пройденные рёбра, для Гамильтона — посещённые вершины. В цикле вернись к старту.']],
+    [['Черта сверху, ∧, ∨','Черта меняет 0 на 1 и 1 на 0. И требует двух единиц, ИЛИ — хотя бы одной. Записи xy и x ∧ y равносильны.'],
+      ['⊕ и ↔','XOR (неравнозначность) даёт 1 на разных битах. Равнозначность даёт 1 на одинаковых битах.'],
+      ['→, | и ↓','Импликация равна 0 только на 10. Штрих Шеффера | отрицает И. Стрелка Пирса ↓ отрицает ИЛИ.'],
+      ['Как читать 0110','Для двух переменных идём по входам 00, 01, 10, 11. Цифры вектора — ответы функции на этих входах. Здесь единицы на 01 и 10.']],
+    [['T₀ и T₁','Проверь крайние строки таблицы. T₀ требует нуль на всех нулях. T₁ требует единицу на всех единицах.'],
+      ['S и M','Для S ответы на противоположных наборах должны быть противоположны. Для M при замене нулей на единицы ответ не должен уменьшаться.'],
+      ['L и критерий Поста','В упрощённом полиноме Жегалкина линейной функции нет произведений разных переменных. Для полноты системы нужен хотя бы один выход из каждого из пяти классов.']]
+  ]
+  function guided(l) {
+    const [example,question,reply] = expressNotes[l.n]
+    return `<div class="xp-understand">
+        <b>Начни с примера</b><p>${notationText(example)}</p>
+        <details class="xp-show"><summary>Разобрать пример на схеме</summary>
+          <div class="xp-stage" data-stage="${l.n}"></div></details>
+        ${fold('Разобрать по шагам',l.steps.map(s=>'<p>'+notationText(s)+'</p>').join('')+
+          '<ol>'+l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')+'</ol>')}
+        ${fold('Что записать в тетрадь','<div data-equation="'+l.n+'"></div>')}
+      </div>
+      <div class="xp-say"><b>${icon('mic',18)} Ответь без подсказки</b>
+        <p>${notationText(question)}</p>${solution(reply)}
+        ${mark('oral'+l.n,'Могу объяснить своими словами')}</div>`
+  }
+
+  // Устный ответ оценивается отдельно от двух тестовых вопросов.
+  function oralPractice(list, d) {
+    const box = $('#xp-oral')
+    let pool = [], pos = 0
+    const draw = () => {
+      const l = pool[pos]
+      if (!l) {
+        box.innerHTML = '<p>Серия закончена. Проверь темы, которые пока не удалось объяснить.</p><button class="btn">Ещё пять вопросов</button>'
+        box.querySelector('button').onclick = start
+        return
+      }
+      const [,q,a] = expressNotes[l.n]
+      box.innerHTML = `<p><b>${pos+1} из ${pool.length} · Тема ${l.n}</b></p>
+        <p>${notationText(q)}</p>
+        ${fold('Показать ответ',`<p>${notationText(a)}</p><div class="actions">
+          <button class="btn alt" data-rate="repeat">Повторить позже</button>
+          <button class="btn" data-rate="ok">Объяснил</button></div>`)}`
+      box.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+        const yes = button.dataset.rate==='ok'
+        state().marks['oral'+l.n] = yes
+        const check = app.querySelector('[data-mark="oral'+l.n+'"]')
+        if (check) check.checked = yes
+        save()
+        refresh()
+        pos++
+        draw()
+        box.querySelector('summary,button').focus({preventScroll:true})
+      })
+    }
+    function start() {
+      const priority = l => state().marks['oral'+l.n] ? 1 : 0
+      pool = shuffle(d===4?L:list).sort((a,b)=>priority(a)-priority(b)).slice(0,5)
+      pos = 0
+      draw()
+    }
+    box.querySelector('button').onclick = start
+  }
+
   const row = l => `<details class="xp-topic" data-topic="${l.n}">
     <summary><span class="xp-num">${num(l.n)}</span><span>${l.title}</span><small></small></summary>
     <div class="xp-read">
+      ${guided(l)}
       <b>Как ответить устно</b><p>${notationText(l.brief)}</p>
       <div class="formula">${notationText(l.formula)}</div><p>${notationText(l.eg)}</p>
-      ${fold('Разобрать по шагам',l.steps.map(s=>'<p>'+notationText(s)+'</p>').join('')+
-        '<ol>'+l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')+'</ol>')}
       <p class="xp-trap"><b>Обрати внимание.</b> ${notationText(l.pitfall)}</p>
       <a class="link" href="#lesson/${l.n}">Полный урок со схемами →</a>
       ${[0,1].map(j=>task(key(l.n,j))).join('')}
       <div class="xp-result" role="status"></div>
+      <button class="link xp-next">Дальше →</button>
     </div></details>`
   function block(b) {
     return `<section class="xp-block">${title(b.name,b.min)}
@@ -319,7 +389,7 @@ const Express = (() => {
     return `<section>${title('Репетиция зачёта',90)}
       <p>Выбери два учебных варианта и один билет с фото. На каждый отведи 10 минут подготовки, 5 минут на устный ответ и 5 минут на сверку. За оставшиеся 30 минут исправь ошибки. Для каждой темы приведи свой пример.</p>
       <div class="xp-mode"><button class="link" id="xp-jump">К учебным вариантам ↓</button></div>
-      <h3>Билеты с фото · доступно 13</h3><p>Это часть набора преподавателя. Вытяни три билета и выбери один из них для репетиции.</p><div id="xp-exam"></div></section>
+      <h3>Билеты с фото · доступно ${examPapers.tickets.length}</h3><p>Это часть набора преподавателя. Вытяни три билета и выбери один из них для репетиции.</p><div id="xp-exam"></div></section>
       ${training()}
       <section>${title('Повторение',20)}
         <p id="xp-review"></p>
@@ -365,6 +435,8 @@ const Express = (() => {
       node.querySelector('.xp-result').textContent = retry?'Попробуй ещё раз. Ошибка также сохранена в тренажёре.':
         done?'Оба задания зачтены. Закрой тему и объясни её своими словами.':'Зачтено заданий — '+passed+' из 2.'
     })
+    const oral = $('#xp-count')
+    oral.textContent = 'Могу объяснить вслух · '+L.filter(l=>state().marks['oral'+l.n]).length+' из '+L.length
     const review = $('#xp-review')
     if (review) {
       const revisits = L.filter(l=>!S.done.includes(l.n)||S.wrong.some(id=>id.split('.')[0]===String(l.n)))
@@ -388,16 +460,22 @@ const Express = (() => {
         <div class="tag">${icon('express',17)} Экспресс-курс · День ${d} из 4</div>
         <h1>${day.title}</h1>
         <p>${day.intro}</p>
-        <strong>${duration(day)} без перерывов · ${topics(day).length} ${d===4?'темы':'тем'}</strong>
+        <strong>${duration(day)} на основу · ${topics(day).length} ${d===4?'темы':'тем'}</strong>
         <img src="${pictures[d-1]}.webp" alt="">
       </div>
       <div class="xp-path">
-        ${fold('Как пройти курс за 17 часов',`<p>Первые три дня посвяти теории и задачам, четвёртый — полноте систем и репетиции. Каждый час делай перерыв на 10 минут сверх плана.</p>
+        ${fold('Как распределить время на четыре дня',`<p>В плане 17 часов на основные задания. Если начинаешь с нуля, заложи ещё 1–2 часа в день на схемы, разбор ошибок и устные ответы. Каждый час делай перерыв на 10 минут сверх плана.</p>
           <ol>${days.map((item,i)=>`<li><a class="link" href="#express/${i+1}">${item.title}</a> · ${duration(item)}</li>`).join('')}</ol>
-          <p>Прочитай краткий ответ, закрой его и перескажи. При затруднении открой пошаговый разбор или полный урок. Затем реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
+          <p>Начни с примера, пройди схему и объясни решение вслух. После этого сверь формулировку и реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
+        ${fold('Обозначения на сегодня',glossary[d-1].map(([term,text])=>'<p><b>'+term+'</b> · '+text+'</p>').join(''))}
         <section class="xp-warm">${title('Разминка',15)}<p>${notationText(day.warm[0])}</p>${solution(day.warm[1])}</section>
-        <p class="xp-how">Открой тему, перескажи её вслух и реши оба задания. В конце каждого блока тебя ждёт задача на бумаге.</p>
+        <p class="xp-how">Открой тему, разбери пример и попробуй ответить вслух до того, как заглянешь в решение. В конце каждого блока тебя ждёт задача на бумаге.</p>
         ${day.blocks.map(block).join('')}
+        <section class="xp-warm"><h2>Пять вопросов вслух</h2>
+          <p>${d===4?'Вопросы из всех четырёх дней.':'Вопросы по темам этого дня.'} Сначала попробуй ответить без конспекта. На повтор попадут в первую очередь темы без отметки.</p>
+          <p class="xp-result" id="xp-count" aria-live="polite"></p>
+          <div id="xp-oral"><button class="btn">Начать устный повтор</button></div>
+        </section>
         ${practice(day)}
         <div class="tk-alert" role="status"></div>
         <section class="xp-warm">${title('Проверка дня',15)}<p>${notationText(day.final[0])}</p>
@@ -415,6 +493,29 @@ const Express = (() => {
       }
     }
     bindPapers(app)
+    oralPractice(topics(day),d)
+    app.querySelectorAll('[data-topic]').forEach(node=>{
+      const next = node.nextElementSibling
+      const button = node.querySelector('.xp-next')
+      button.textContent = next ? 'Следующая тема →' : 'К задаче на бумаге →'
+      button.onclick = () => {
+        node.open = false
+        const target = next || node.closest('.xp-block').querySelector('.xp-paper')
+        if (next) next.open = true
+        const focus = next ? next.querySelector('summary') : target
+        if (!next) focus.tabIndex = -1
+        focus.focus({preventScroll:true})
+        target.scrollIntoView({block:'start'})
+      }
+    })
+    app.querySelectorAll('[data-stage],[data-equation]').forEach(node=>{
+      const details=node.parentElement
+      details.ontoggle=()=>{
+        if (!details.open || node.hasChildNodes()) return
+        if (node.dataset.stage) step(+node.dataset.stage)
+        else node.innerHTML=notation(+node.dataset.equation)
+      }
+    })
     if (d===4) {
       exam()
       countVariants()

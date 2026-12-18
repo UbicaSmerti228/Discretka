@@ -117,3 +117,25 @@
 .xp-extra h2{font-size:1.42rem}
 #xp-random{margin-top:12px}
 .xp-variant{scroll-margin:12px}
+.xp-understand>p,.xp-say p{margin:7px 0 0}
+.xp-understand>details{margin-top:12px}
+.xp-understand>details>summary,.xp-say summary{padding:5px 0}
+.xp-understand>details[open]{margin-bottom:20px}
+.xp-say{background:#edf8f7;border:1px solid #d5efeb;padding:17px 19px;margin:18px 0;border-radius:16px}
+.xp-say>b{color:#10665a}
+.xp-say details{margin:8px 0}
+.xp-say .xp-mark{margin-top:6px}
+.xp-stage .stage-title h3{line-height:1.28}
+.xp-stage .explain{overflow-wrap:anywhere}
+#xp-oral{margin-top:18px}
+#xp-oral .actions{gap:10px}
+@media(max-width:540px){
+  .xp-say{padding:14px}
+  .xp-stage .stage-title{flex-wrap:wrap;gap:4px}
+  .xp-stage .rail{flex-wrap:wrap}
+  .xp-stage .btn{font-size:.92rem;padding:10px 12px}
+  .xp-understand .paper{margin-inline:0;padding:12px}
+}
+
+.xp-next{margin-top:16px;min-height:42px}
+.xp-topic,.xp-paper{scroll-margin-top:12px}

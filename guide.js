@@ -52,7 +52,8 @@ $('#found').innerHTML=list.length?'<div class="list">'+list.join('')+'</div>':'<
 function visual(n,k){return (n<13?visualSets:n<26?visualGraph:n<35?visualBool:visualPost)(n,k)}
 function step(n,k=0){
 let {title,labels,svg,caption}=visual(n,k)
-$('#stage').innerHTML=`<div class="stage-title"><h3>${notationText(title)}</h3><span class="small">Шаг ${k+1} из ${labels.length}</span></div>
+const stage = route==='express' ? $('[data-stage="'+n+'"]') : $('#stage')
+stage.innerHTML=`<div class="stage-title"><h3>${notationText(title)}</h3><span class="small">Шаг ${k+1} из ${labels.length}</span></div>
 <div class="sketch" role="img" aria-label="${notationLabel(title)}">${svg}</div>
 <div class="phase">${labels.map((v,i)=>`<button aria-pressed="${i==k}" onclick="step(${n},${i})"><span>${i+1}</span> ${notationText(v)}</button>`).join('')}</div>
 <div class="explain" aria-live="polite">${notationText(caption)}</div>

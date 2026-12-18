@@ -77,7 +77,7 @@ const Tickets = (() => {
     const card=queue[at]
     const passed=known().length
     app.innerHTML=`<div class="tk tk-study">
-      <div class="tk-return"><a href="#tickets">${glyph('left')} Билеты с фото</a><span>Помню ${passed} из 39</span></div>
+      <div class="tk-return"><a href="#tickets">${glyph('left')} Билеты с фото</a><span>Помню ${passed} из ${cards.length}</span></div>
       <h1>Быстрый повтор</h1>
       <p class="tk-intro">Ответь по памяти, открой короткий ответ и отметь, что стоит повторить.</p>
       <div class="tk-decks" role="group" aria-label="Выбор вопросов">${Object.entries(decks).map(([k,[name,list]])=>
@@ -145,7 +145,7 @@ const Tickets = (() => {
       <div class="tk-nums">${tickets.map(t => `<a href="${url(t)}" ${t===ticket?'aria-current="page"':''}
         aria-label="Билет № ${t.number}${done.includes(t)?', изучен':''}">${t.number}${done.includes(t)?icon('check',13):''}</a>`).join('')}</div>
       ${flagged().length?`<a class="tk-tough" href="#tickets/again">Повторить сложные · ${flagged().length} ${glyph('right')}</a>`:''}
-      <p>3А — графы, 3Б — множества. На фото нет № 10 и 11. Это часть набора. <a class="link" href="#express/4">Все 42 темы в учебных вариантах →</a></p>
+      <p>3А — графы, 3Б — множества. Доступна только часть набора. <a class="link" href="#express/4">Все 42 темы в учебных вариантах →</a></p>
     </aside>`
   }
   function question(ticket, i, compact = false) {
@@ -176,8 +176,8 @@ const Tickets = (() => {
     const label = 'Билет № ' + current.number
     app.innerHTML = `<div class="tk">
       <div class="tk-title"><div><h1>Экзаменационные билеты</h1>
-        <p>13 билетов с фото · Два устных вопроса и одна письменная задача</p></div>
-        <div class="tk-links">${reviewLink()}<a class="tk-pdf" href="tickets.pdf?v=2" download="Дискретная математика — билеты.pdf">${glyph('download')}Скачать PDF</a></div>
+        <p>${tickets.length} билетов с фото · Два устных вопроса и одна письменная задача</p></div>
+        <div class="tk-links">${reviewLink()}<a class="tk-pdf" href="tickets.pdf?v=18" download="Дискретная математика — билеты.pdf">${glyph('download')}Скачать PDF</a></div>
       </div>
       <div class="tk-layout">
         ${picker(current)}
