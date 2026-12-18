@@ -77,7 +77,7 @@ const Tickets = (() => {
     const card=queue[at]
     const passed=known().length
     app.innerHTML=`<div class="tk tk-study">
-      <div class="tk-return"><a href="#tickets">${glyph('left')} Все билеты</a><span>Помню ${passed} из 39</span></div>
+      <div class="tk-return"><a href="#tickets">${glyph('left')} Билеты с фото</a><span>Помню ${passed} из 39</span></div>
       <h1>Быстрый повтор</h1>
       <p class="tk-intro">Ответь по памяти, открой короткий ответ и отметь, что стоит повторить.</p>
       <div class="tk-decks" role="group" aria-label="Выбор вопросов">${Object.entries(decks).map(([k,[name,list]])=>
@@ -141,18 +141,18 @@ const Tickets = (() => {
     return `<aside class="tk-pick" aria-label="Выбор билета">
       <div class="tk-art"><img width="360" height="164" alt="" src="tickets-art.svg"></div>
       <button class="btn tk-random">${glyph('shuffle')}Вытянуть билет</button>
-      <div class="tk-label"><strong>Все билеты</strong><span>Изучено ${done.length} из ${tickets.length}</span></div>
+      <div class="tk-label"><strong>Билеты с фото</strong><span>Изучено ${done.length} из ${tickets.length}</span></div>
       <div class="tk-nums">${tickets.map(t => `<a href="${url(t)}" ${t===ticket?'aria-current="page"':''}
         aria-label="Билет № ${t.number}${done.includes(t)?', изучен':''}">${t.number}${done.includes(t)?icon('check',13):''}</a>`).join('')}</div>
       ${flagged().length?`<a class="tk-tough" href="#tickets/again">Повторить сложные · ${flagged().length} ${glyph('right')}</a>`:''}
-      <p>3А — графы, 3Б — множества. Билетов № 10 и 11 на фото нет.</p>
+      <p>3А — графы, 3Б — множества. На фото нет № 10 и 11. Это часть набора. <a class="link" href="#express/4">Все 42 темы в учебных вариантах →</a></p>
     </aside>`
   }
-  function question(ticket, i) {
+  function question(ticket, i, compact = false) {
     const written = i===2
     const prompt = ticket.questions[i]
     return `<section class="tk-task">
-      <div class="tk-heading"><span class="tk-index">${i+1}</span><div class="tk-mode ${written?'tk-written':''}">${icon(written?'pen':'mic',16)}${written?'Письменно':'Устно'}</div>${mark(ticket,i)}</div>
+      <div class="tk-heading"><span class="tk-index">${i+1}</span><div class="tk-mode ${written?'tk-written':''}">${icon(written?'pen':'mic',16)}${written?'Письменно':'Устно'}</div>${compact?'':mark(ticket,i)}</div>
       <h3>${math(prompt)}</h3>
       ${written?`<div class="tk-text">${given(ticket)}</div>
         ${PaperPractice.view(ticket.id)}
@@ -176,7 +176,7 @@ const Tickets = (() => {
     const label = 'Билет № ' + current.number
     app.innerHTML = `<div class="tk">
       <div class="tk-title"><div><h1>Экзаменационные билеты</h1>
-        <p>13 билетов УГНТУ · Два устных вопроса и одна письменная задача</p></div>
+        <p>13 билетов с фото · Два устных вопроса и одна письменная задача</p></div>
         <div class="tk-links">${reviewLink()}<a class="tk-pdf" href="tickets.pdf?v=2" download="Дискретная математика — билеты.pdf">${glyph('download')}Скачать PDF</a></div>
       </div>
       <div class="tk-layout">
@@ -233,5 +233,14 @@ const Tickets = (() => {
       }
     }
   }
-  return {render, title:()=>current?'Билет № '+current.number:'Быстрый повтор'}
+  // В экспресс-курсе используем те же условия, разборы и черновики.
+  function embed(root, id, full) {
+    const ticket = tickets.find(t => t.id === id)
+    root.innerHTML = (full ? [0,1,2] : [2]).map(i => question(ticket,i,true)).join('')
+    PaperPractice.bind(root.querySelector('.tk-practice'),id)
+    root.querySelector('textarea').oninput = e => write(id,{notes:e.target.value})
+    focusTables()
+    warnStorage()
+  }
+  return {render, embed, title:()=>current?'Билет № '+current.number:'Быстрый повтор'}
 })()
