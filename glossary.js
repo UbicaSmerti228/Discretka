@@ -343,7 +343,7 @@
   })
 
   // Не меняем кнопки упражнений, редактируемый текст, рисунки и заголовки раскрывающихся блоков.
-  const skip='.ug-fig,button,a,summary,label,input,textarea,select,script,style,svg,math,[contenteditable],.gl-ref,.gl-math,.gl-intro,.xp-toolbar,.tk-exercise,.lawDrill,.tk-nums,.tk-counter,.xp-title,.tag,.xp-entry,.xp-days,[data-id]>h3,.tk-heading,.tk-mode,.tk-label'
+  const skip='.theory-picker,.source-pages,.source-gap,.source-nav,.ug-fig,button,a,summary,label,input,textarea,select,script,style,svg,math,[contenteditable],.gl-ref,.gl-math,.gl-intro,.xp-toolbar,.tk-exercise,.lawDrill,.tk-nums,.tk-counter,.xp-title,.tag,.xp-entry,.xp-days,[data-id]>h3,.tk-heading,.tk-mode,.tk-label'
   function scan(root) {
     if (!root.isConnected || root.closest(skip+' ,details:not([open]),[hidden]')) return
     const tasks=[]

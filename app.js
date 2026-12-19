@@ -1,5 +1,6 @@
 const $=q=>document.querySelector(q),app=$('#app')
 const icons={
+external:'M6 18 18 6M7 6h11v11',
 express:'M14 2 4 14h7l-1 8 10-12h-7z',
 tickets:'M4 4h16a1 1 0 0 1 1 1v5a2 2 0 0 0 0 4v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 0 0-4V5a1 1 0 0 1 1-1ZM15 4v2m0 5v2m0 5v2M7 9h4m-4 5h3',
 guide:'M4 5q0-2 2-2h14v18H6q-2 0-2-2zM4 18q0-2 2-2h14M9 7h6M9 11h4',
@@ -68,11 +69,11 @@ function home(){
 let started=S.started
 if(route=='stars'&&!S.stars.length){app.innerHTML=back+'<div class="sheet"><h1>Закладки</h1><p>Здесь появятся сохранённые уроки. Нажми на значок '+icon('save')+' рядом с вопросом.</p></div>';return}
 app.innerHTML=(route=='stars'?back:`<section class="hero"><div><div class="tag">${icon('exam',20)} Подготовка к зачёту</div><h1>Дискретная<br>математика</h1><div class="meta">42 урока<b></b>3 раздела<b></b>84 задания</div><a class="btn" href="#lesson/${S.last}">${icon('play',17,true)}${started?'Продолжить':'Начать курс'}</a><a class="secondary" href="#guide">${icon('guide',18)} Справочник</a></div>${illustration}</section>
-<a class="xp-entry" href="#express"><span>${icon('express',22)}</span><div><b>Экспресс-курс за 4 дня</b><small>42 ответа по программе УГНТУ, задачи и репетиция зачёта</small></div><strong>Открыть <span aria-hidden="true">→</span></strong></a>
-<div class="heading"><h2>Разделы курса</h2><a href="#progress" class="progresslink">${icon("check",17)} Мой прогресс</a></div><div class="grid">${unitsHTML()}</div>${Laws.badge()}`)+`<section id="catalog"><div class="heading"><h2 id="which"></h2><label class="search">${icon('search')}<input type="search" aria-label="Поиск вопросов" value="${esc(search).replaceAll('"','&quot;')}" placeholder="Найти вопрос или номер" oninput="search=this.value;fill()"></label></div><div id="results"></div></section>`
+<a class="xp-entry" href="#express"><span>${icon('express',22)}</span><div><b>Экспресс-курс за 4 дня</b><small>Оригинал УГНТУ и вариант с пояснениями</small></div><strong>Открыть <span aria-hidden="true">→</span></strong></a>
+${Theory.picker()}<div class="heading"><h2>Разделы курса</h2><a href="#progress" class="progresslink">${icon("check",17)} Мой прогресс</a></div><div class="grid">${unitsHTML()}</div>${Laws.badge()}`)+`<section id="catalog"><div class="heading"><h2 id="which"></h2><label class="search">${icon('search')}<input type="search" aria-label="Поиск вопросов" value="${esc(search).replaceAll('"','&quot;')}" placeholder="Найти вопрос или номер" oninput="search=this.value;fill()"></label></div><div id="results"></div></section>`
 fill()
 }
-function answer(l){return `${Usptu.brief(l)}<p>${notationText(l.eg)}</p>${Usptu.supplement(l.n)}<h3>Письменный ответ</h3><p>${l.steps.map(notationText).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`}
+function answer(l){return Theory.pair(l.n,`${Usptu.brief(l)}<p>${notationText(l.eg)}</p>${Usptu.supplement(l.n)}<h3>Письменный ответ</h3><p>${l.steps.map(notationText).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`)}
 const key=(n,j)=>n+'.'+j
 function task(id){
 let [n,j]=id.split('.'),q=lesson(n).quiz[j]
@@ -109,18 +110,25 @@ S.ticket={ids:shuffle(L.map(l=>l.n)).slice(0,3),notes:['','',''],checked:false};
 }
 function exam(){
 let t=S.ticket
-app.innerHTML=`<div class="narrow"><h1>Пробный зачёт</h1><p class="sub">Три разных вопроса из всего списка. Два ответа вслух, один письменно. Формат назначается автоматически.</p>
+app.innerHTML=`<div class="narrow"><h1>Пробный зачёт</h1>${Theory.picker()}<p class="sub">Три разных вопроса из всего списка. Два ответа вслух, один письменно. Формат назначается автоматически.</p>
 <a class="lawBanner" href="#tickets"><span class="lawArt">${icon("tickets",26)}</span><span><b>Экзаменационные билеты УГНТУ</b><small>${examPapers.tickets.length} билетов с фото и решениями</small></span><span class="lawGo">Открыть</span></a>
 ${!t?`<div class="sheet"><h2>Готов к репетиции?</h2><p>Приготовь лист бумаги или пиши прямо здесь. После ответа открой образцы и оцени себя по каждому вопросу.</p><div class="actions"><button class="btn" onclick="draw()">Получить билет</button></div></div>`:t.ids.map((n,j)=>{
 let l=lesson(n)
-return `<div class="sheet u${l.u}"><div class="flex"><span class="badge">${icon(j==2?'pen':'mic',17)} ${j==2?'Письменно':'Устно'} · № ${n}</span></div><h3>${l.topic}</h3><textarea aria-label="Ответ на вопрос ${n}" style="min-height:${j==2?200:80}px" placeholder="${j==2?'Запиши определение, формулу и пример':'Тезисы для устного ответа (по желанию)'}" oninput="S.ticket.notes[${j}]=this.value;save()">${esc(t.notes[j])}</textarea>${t.checked?`<details><summary>Образец ответа</summary>${answer(l)}<div class="note">${notationText(l.pitfall)}</div></details><div class="actions"><a href="#lesson/${n}" class="link">Открыть урок</a><div class="pair">${star(n)} Закладка</div></div>`:''}</div>`}).join('')}
+return `<div class="sheet u${l.u}"><div class="flex"><span class="badge">${icon(j==2?'pen':'mic',17)} ${j==2?'Письменно':'Устно'} · № ${n}</span></div><h3>${l.topic}</h3><textarea aria-label="Ответ на вопрос ${n}" style="min-height:${j==2?200:80}px" placeholder="${j==2?'Запиши определение, формулу и пример':'Тезисы для устного ответа (по желанию)'}" oninput="S.ticket.notes[${j}]=this.value;save()">${esc(t.notes[j])}</textarea>${t.checked?`<details><summary>Образец ответа</summary>${answer(l)}<div class="note guide-only">${notationText(l.pitfall)}</div></details><div class="actions"><a href="#lesson/${n}" class="link">Открыть урок</a><div class="pair">${star(n)} Закладка</div></div>`:''}</div>`}).join('')}
 ${t?`<div class="actions">${t.checked?'<p>Самопроверка. Сравни определения, условия и пример с образцом. Новый билет заменит текущий вместе с записями.</p><button class="btn" onclick="draw()">Новый билет</button>':'<button class="btn" onclick="S.ticket.checked=true;save();exam();scrollTo(0,0)">Завершить и сверить ответы</button>'}</div>`:''}</div>`
 }
 function progress(){
 app.innerHTML=`<div class="narrow"><h1>Мой прогресс</h1><div class="sheet"><h2>Пройдено ${S.done.length} из 42</h2><p>Урок засчитывается после двух верно решённых заданий по теме. Правильные ответы в тренажёре тоже учитываются.</p>${names.map((name,i)=>{let a=L.filter(x=>x.u==i),n=a.filter(x=>S.done.includes(x.n)).length;return `<p>${name} · ${n} / ${a.length}</p><div class="track u${i}"><i style="width:${100*n/a.length}%"></i></div>`}).join('')}<div class="actions"><a class="btn" href="#quiz">Тренажёр</a>${back}</div></div><div class="heading"><h2>Осталось пройти</h2></div>${S.done.length==42?'<a class="btn" href="#exam">Пробный зачёт</a>':rows(L.filter(x=>!S.done.includes(x.n)))}</div>`
 }
 function render(){
-let prev=route;[route,part]=location.hash.slice(1).split('/')
+let prev=route
+const parts=location.hash.slice(1).split('/')
+;[route,part]=parts
+const version=parts.at(-1)
+if (parts.length>1 && ['original','guide'].includes(version)) {
+  Theory.select(version)
+  history.replaceState(null,'','#'+parts.slice(0,-1).join('/'))
+}
 if(!['express','quiz','guide','laws','tickets','exam','stars','progress','lesson'].includes(route)||route=='lesson'&&!lesson(+part))route='course'
 if(route!='course'||prev!='lesson'){search='';unit=-1}
 statusBar()
@@ -135,6 +143,7 @@ else if(route=='progress')progress()
 else home()
 document.title=(route=='lesson'?lesson(+part).title:route=='laws'?'Свойства операций':route=='tickets'?Tickets.title():nav[route]||'Мой курс')+' · Дискретика'
 scrollTo(0,0)
+if(route==='express' && /^\d+$/.test(parts[2])) Express.openTopic(+parts[2])
 }
 window.onhashchange=render
 document.addEventListener?.('click',e=>{let a=e.target.closest('a');if(a&&a.hash===location.hash&&a.hash){e.preventDefault();render()}})

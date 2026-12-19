@@ -63,9 +63,13 @@ const anchors=['Наглядно','Теория','В тетради','Практ
 function jump(i){$('#part'+i).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 function follow(){
 if(route!='lesson')return
-let current=0
-anchors.forEach((s,i)=>{if($('#part'+i)?.getBoundingClientRect().top<=Math.max(120,innerHeight*.28))current=i})
-document.querySelectorAll('.outline button').forEach((el,i)=>el.classList.toggle('here',i==current))
+let current=Theory.original?'source':'0'
+const buttons=document.querySelectorAll('.outline button[data-part]')
+for (const el of buttons) {
+  const part=$('#part'+el.dataset.part)
+  if (part.offsetWidth && part.getBoundingClientRect().top<=Math.max(120,innerHeight*.28)) current=el.dataset.part
+}
+buttons.forEach(el=>el.classList.toggle('here',el.dataset.part===current))
 }
 if(typeof addEventListener=='function')addEventListener('scroll',follow,{passive:true})
 function lessonPage(l){
@@ -73,18 +77,22 @@ let n=l.n
 S.last=n;S.started=true;save()
 app.innerHTML=`<section class="study u${l.u}"><div class="rail return">${back}<div class="pair">Вопрос ${n} из 42 ${star(n)}</div></div>
 <div class="chapter"><div class="tag">${names[l.u]}</div><h1>${l.title}</h1><img src="${['sets','graph','logic'][l.u]}.webp" alt=""></div>
-<div class="studygrid"><aside><div class="outline"><h3>В этом уроке</h3>${anchors.map((s,i)=>`<button class="${i==0?'here':''}" onclick="jump(${i})"><i></i>${s}</button>`).join('')}<div class="mini">${feeder(n)}</div></div></aside>
+${Theory.picker()}
+<div class="studygrid"><aside><div class="outline"><h3>В этом уроке</h3><button data-part="source" class="original-only" onclick="jump('source')"><i></i>Конспект</button>${anchors.map((s,i)=>`<button data-part="${i}" class="${i<3?'guide-only':''}" onclick="jump(${i})"><i></i>${s}</button>`).join('')}<div class="mini">${feeder(n)}</div></div></aside>
 <article class="read">
+<section class="sheet original-only" id="partsource"><h2>${esc(l.topic)}</h2>${Theory.source(n)}</section>
+<div class="guide-only">
 ${[2,31,33].includes(n)?Laws.badge(n):''}
 <section class="sheet" id="part0">${Usptu.brief(l)}<h2>С чего начать</h2><p>${notationText(l.intro)}</p><div id="stage"></div></section>
 <section class="sheet" id="part1"><h2>Теория · ${Usptu.source(n)}</h2>${Usptu.detail(n)}<h3>Разберём по шагам</h3>${l.steps.map((x,i)=>`<div class="para"><span>${i+1}</span><p>${notationText(x)}</p></div>`).join('')}<div class="formula">${notationText(l.formula)}</div>${Laws.reference(n)}${quick(n)}</section>
 <section class="sheet" id="part2"><h2>От условия к ответу</h2><ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${notation(n)}<div class="note"><strong>На чём легко ошибиться</strong><br>${notationText(l.pitfall)}</div></section>
+</div>
 <section class="sheet" id="part3"><h2>Попробуй сам</h2><div id="lab"></div></section>
 <section class="sheet" id="part4"><h2>Проверь себя</h2><p class="sub">Реши оба задания. Если ошибёшься, прочитай объяснение и попробуй снова.</p><div id="tests"></div></section>
 <section class="sheet" id="part5"><div class="tag">${icon('exam')} Вопрос № ${n}</div><h2>${notationText(l.topic)}</h2><p>Объясни тему вслух без подсказки. Затем запиши определение, условия и пример.</p><details><summary>Сверить с образцом</summary>${answer(l)}</details></section>
 <div class="actions">${n>1?`<a class="btn alt" href="#lesson/${n-1}">Предыдущий урок</a>`:back}<a class="btn" href="${n==42?'#exam':'#lesson/'+(n+1)}">${n==42?'Пробный зачёт':'Следующий урок'}</a></div>
 </article></div></section>`
-step(n);lab(n);tests(l)
+step(n);lab(n);tests(l);follow()
 }
 function feeder(n){
 let p=[0,1,2,1,4,5,6,6,8,8,5,11,0,13,13,13,13,17,17,19,19,17,22,13,13,0,26,27,27,29,30,30,32,31,30,31,36,37,30,39,39,41][n-1]

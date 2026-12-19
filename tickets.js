@@ -40,7 +40,7 @@ const Tickets = (() => {
   const known = () => cards.filter(c=>rating(c)==='known')
   const reviewLink = () => `<a class="tk-recall" href="#tickets/review">
     ${icon('course',19)} Быстрый повтор<span>${known().length} / ${cards.length}</span></a>`
-  const hint = (ticket,i) => `<details class="tk-hint"><summary>Подсказка ${glyph('down')}</summary>
+  const hint = (ticket,i) => `<details class="tk-hint ${i<2?'guide-only':''}"><summary>Подсказка ${glyph('down')}</summary>
     <div>${math(recallNotes[ticket.id][i][0])}</div></details>`
   const given = ticket => (ticket.graph ? '<div class="tk-edges">Рёбра и их концы</div>' + edges +
     `<details class="tk-graph"><summary>Посмотреть граф ${glyph('down')}</summary>
@@ -79,8 +79,8 @@ const Tickets = (() => {
     app.innerHTML=`<div class="tk tk-study">
       <div class="tk-return"><a href="#tickets">${glyph('left')} Билеты с фото</a><span>Помню ${passed} из ${cards.length}</span></div>
       <h1>Быстрый повтор</h1>
-      <p class="tk-intro">Ответь по памяти, открой короткий ответ и отметь, что стоит повторить.</p>
-      <div class="tk-decks" role="group" aria-label="Выбор вопросов">${Object.entries(decks).map(([k,[name,list]])=>
+      <p class="tk-intro">Ответь по памяти, сверь ответ и отметь, что стоит повторить.</p>
+      ${Theory.picker()}<div class="tk-decks" role="group" aria-label="Выбор вопросов">${Object.entries(decks).map(([k,[name,list]])=>
         `<button data-deck="${k}" aria-pressed="${k===mode}">${name} <span>${list().length}</span></button>`).join('')}</div>
       <article class="tk-paper">
        ${card?reviewQuestion(card,at,queue.length):`
@@ -123,6 +123,8 @@ const Tickets = (() => {
     else if (!at) scrollTo(0,0)
   }
   function reviewQuestion({ticket,i,prompt},at,count) {
+    const explanation=`<div class="tk-quick"><strong>${i===2?'Ключ к решению':'Суть ответа'}</strong>${math(recallNotes[ticket.id][i][1])}</div>
+        <details class="tk-answer"><summary>Полный разбор ${glyph('down')}</summary><div class="tk-text">${math(ticket.answers[i])}</div></details>`
     return `<div class="tk-counter"><a href="${url(ticket)}">Билет № ${ticket.number} · ${i===2?'Письменно':'Устно'} ${glyph('right')}</a><span>${at+1} из ${count}</span></div>
       <div class="track"><i style="width:${100*(at+1)/count}%"></i></div>
       <h2 tabindex="-1">${math(prompt)}</h2>
@@ -130,8 +132,7 @@ const Tickets = (() => {
       ${hint(ticket,i)}
       <button class="btn tk-uncover">Сверить ответ ${glyph('down')}</button>
       <div class="tk-short" tabindex="-1" hidden>
-        <div class="tk-quick"><strong>${i===2?'Ключ к решению':'Суть ответа'}</strong>${math(recallNotes[ticket.id][i][1])}</div>
-        <details class="tk-answer"><summary>Полный разбор ${glyph('down')}</summary><div class="tk-text">${math(ticket.answers[i])}</div></details>
+        ${i===2?explanation:Theory.pair(ticket.lessons[i],explanation)}
         <div class="tk-grade"><button class="btn alt" data-rate="again">Повторить</button><button class="btn" data-rate="known">${icon('check')} Помню</button></div>
       </div>`
   }
@@ -153,6 +154,10 @@ const Tickets = (() => {
     const prompt = ticket.questions[i]
     // Контекст нужен для неоднозначных обозначений в тексте и формулах.
     const topic = ticket.lessons[i] ?? ({1:20,2:38,'3a':22,'3b':2,4:37,5:18,6:13,7:29,8:15,9:31,12:4,13:8,14:6,18:35})[ticket.id]
+    const explanation=`<div class="tk-text">${math(ticket.answers[i])}
+        ${written||compact?'':Usptu.supplement(topic)}
+        ${written||compact?'':`<a class="tk-lesson" href="#lesson/${topic}">${icon('course',18)} Перейти к уроку № ${topic}${glyph('right')}</a>`}
+        </div>`
     return `<section class="tk-task" data-gl-lesson="${topic||0}">
       <div class="tk-heading"><span class="tk-index">${i+1}</span><div class="tk-mode ${written?'tk-written':''}">${icon(written?'pen':'mic',16)}${written?'Письменно':'Устно'}</div>${compact?'':mark(ticket,i)}</div>
       <h3>${math(prompt)}</h3>
@@ -161,11 +166,10 @@ const Tickets = (() => {
         <details class="tk-draft" ${read(ticket.id).notes?'open':''}><summary>${icon('pen',17)} Черновик ${glyph('down')}</summary>
         <textarea aria-label="Черновик решения" placeholder="Запиши ход решения. Черновик сохранится в этом браузере.">${esc(read(ticket.id).notes||'')}</textarea></details>`:''}
       ${hint(ticket,i)}
-      <details class="tk-answer"><summary><span>Показать ${written?'решение':'ответ'}</span><span>Скрыть ${written?'решение':'ответ'}</span>${glyph('down')}</summary>
-        <div class="tk-text">${math(ticket.answers[i])}
-        ${written||compact?'':Usptu.supplement(topic)}
-        ${written||compact?'':`<a class="tk-lesson" href="#lesson/${ticket.lessons[i]}">${icon('course',18)} Перейти к уроку № ${ticket.lessons[i]}${glyph('right')}</a>`}
-        </div></details>
+      <details class="tk-answer" ${!written&&!compact&&Theory.original?'open':''}>
+        <summary><span>Показать ${written?'решение':'ответ'}</span><span>Скрыть ${written?'решение':'ответ'}</span>${glyph('down')}</summary>
+        ${written?explanation:Theory.pair(topic,explanation)}
+      </details>
     </section>`
   }
   function render(id) {
@@ -180,8 +184,9 @@ const Tickets = (() => {
     app.innerHTML = `<div class="tk">
       <div class="tk-title"><div><h1>Экзаменационные билеты</h1>
         <p>${tickets.length} билетов с фото · Два устных вопроса и одна письменная задача</p></div>
-        <div class="tk-links">${reviewLink()}<a class="tk-pdf" href="tickets.pdf?v=18" download="Дискретная математика — билеты.pdf">${glyph('download')}Скачать PDF</a></div>
+        <div class="tk-links">${reviewLink()}<a class="tk-pdf" href="tickets.pdf?v=18" download="Дискретная математика — билеты.pdf">${glyph('download')}Билеты и решения · PDF</a></div>
       </div>
+      ${Theory.picker()}
       <div class="tk-layout">
         ${picker(current)}
         <article class="tk-paper">
@@ -192,6 +197,9 @@ const Tickets = (() => {
               <a class="icon" aria-label="Предыдущий билет № ${prev.number}" href="${url(prev)}">${glyph('left')}</a>
               <a class="icon" aria-label="Следующий билет № ${next.number}" href="${url(next)}">${glyph('right')}</a>
             </div>
+          </div>
+          <div class="source-nav" role="group" aria-label="Перейти к вопросу">
+            ${['1 · Устно','2 · Устно','3 · Задача'].map((name,i)=>`<button data-task="${i}">${name}</button>`).join('')}
           </div>
           ${current.questions.map((_,i)=>question(current,i)).join('')}
           <div class="tk-finish">
@@ -211,6 +219,14 @@ const Tickets = (() => {
       if (write(current.id, {done:e.target.checked})) $('.tk-pick').outerHTML = picker(current)
     }
     $('.tk').onclick = e => {
+      const shortcut=e.target.closest('[data-task]')
+      if (shortcut) {
+        const task=app.querySelectorAll('.tk-paper > .tk-task')[shortcut.dataset.task]
+        if (shortcut.dataset.task!=='2') task.querySelector('.tk-answer').open=true
+        task.tabIndex=-1
+        task.focus({preventScroll:true})
+        task.scrollIntoView({block:'start'})
+      }
       const flag=e.target.closest('[data-flag]')
       if (flag) {
         const i=+flag.dataset.flag

@@ -316,7 +316,10 @@ const Express = (() => {
     const section = (name,body) =>
       `<details class="ug-unit"><summary>${name}</summary><div>${body}</div></details>`
     return `<p class="ug-question">${notationText(l.topic)}</p>
-      ${Usptu.brief(l)}
+      <div class="theory-pair">
+        ${Theory.picker(true)}
+        ${Theory.source(l.n)}
+        <div class="guide-only">${Usptu.brief(l)}
       <div class="ug-units">
         ${section(l.n===40?'Базисы · билет № 3А':'Теория УГНТУ',
           `<div data-ug-topic="${l.n}"></div>${Laws.reference(l.n)}${vocabulary(l.n)}`)}
@@ -330,11 +333,14 @@ const Express = (() => {
           <ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>
           <div data-equation="${l.n}"></div>`)}
         ${section('Частая ошибка',`<p class="xp-trap">${notationText(l.pitfall)}</p>`)}
+      </div></div></div>
+      <div class="ug-units">
         ${section('Попробуй сам',`<div class="xp-try" data-lab="${l.n}"></div>`)}
       </div>
-      <div class="xp-say"><b>${icon('mic',18)} Ответь без подсказки</b>
+      <div class="xp-say"><div class="guide-only"><b>${icon('mic',18)} Ответь без подсказки</b>
         <p>${notationText(question)}</p>${solution(reply)}
         ${fold('Пример для устного ответа',`<p>${notationText(l.eg)}</p>`)}
+        </div><div class="original-only">Закрой конспект и объясни тему вслух. Назови определение и приведи пример.</div>
         ${mark('oral'+l.n,'Могу объяснить своими словами')}</div>
       ${matches.map(t=>fold('Билет № '+t.number+' · вопрос с фото',`<div class="tk" data-oral="${t.id}" data-question="${t.lessons.indexOf(l.n)}"></div>`)).join('')}
       <h3>Проверь себя</h3>`
@@ -494,7 +500,7 @@ const Express = (() => {
   }
 
   const row = l => `<details class="xp-topic" data-topic="${l.n}">
-    <summary><span class="xp-num">${num(l.n)}</span><span>${l.title}</span><small></small></summary>
+    <summary><span class="xp-num">${num(l.n)}</span><span>${l.title}<span class="original-only xp-source-ref">${Theory.range(l.n)}</span></span><small></small></summary>
     <div class="xp-read">
       ${guided(l)}
       ${[0,1].map(j=>task(key(l.n,j))).join('')}
@@ -630,6 +636,7 @@ const Express = (() => {
         <div class="xp-days">${days.map((item,i)=>`<a href="#express/${i+1}" ${i+1===d?'aria-current="page"':''}>
           <b>День ${i+1}</b><span>${captions[i]}</span><small></small><i></i></a>`).join('')}</div>
       </div>
+      ${Theory.picker()}
       <div class="xp-cover">
         <div class="tag">${icon('express',17)} УГНТУ · День ${d} из 4</div>
         <h1>${day.title}</h1>
@@ -641,10 +648,10 @@ const Express = (() => {
       <div class="xp-path">
         ${fold('Как распределить время на четыре дня',`<p>В плане 17 часов на основные задания. Открой «Содержание дня», чтобы перейти прямо к теме или задаче. Кнопка рядом возвращает к последней открытой теме этого дня. Если начинаешь с нуля, заложи ещё 1–2 часа в день на схемы, разбор ошибок и устные ответы. Каждый час делай перерыв на 10 минут сверх плана.</p>
           <ol>${days.map((item,i)=>`<li><a class="link" href="#express/${i+1}">${item.title}</a> · ${duration(item)}</li>`).join('')}</ol>
-          <p>Прочитай короткий ответ, разбери пример и пройди схему. Сверни подсказки, объясни тему вслух и реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
+          <p>Прочитай конспект или выбери вариант с пояснениями и разбери пример. Сверни подсказки, объясни тему вслух и реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
         ${fold('Обозначения на сегодня',glossary[d-1].map(([term,text])=>'<p><b>'+term+'</b> · '+text+'</p>').join(''))}
         <section class="xp-warm" data-place="start">${title('Разминка',15)}<p>${notationText(day.warm[0])}</p>${solution(day.warm[1])}</section>
-        <p class="xp-how">Открой тему и прочитай ответ на зачёте. Нажми на него, чтобы скрыть и повторить по памяти. Номера страниц указаны по конспекту SPUT_Diskretka.pdf.</p>
+        <p class="xp-how"><span class="original-only">В каждой теме открываются страницы исходного конспекта. Нажми на страницу, чтобы увеличить её. В PDF сохранены авторские формулировки и опечатки.</span><span class="guide-only">Сначала прочитай ответ на зачёте. Нажми на него, чтобы скрыть и повторить по памяти. Ниже можно раскрыть подробные объяснения и примеры.</span></p>
         ${day.blocks.map(block).join('')}
         <section class="xp-warm" data-place="speak"><h2>Пять вопросов вслух</h2>
           <p>${d===4?'Вопросы из всех четырёх дней.':'Вопросы по темам этого дня.'} Сначала попробуй ответить без конспекта. На повтор попадут в первую очередь темы без отметки.</p>
@@ -688,5 +695,5 @@ const Express = (() => {
     }
     refresh()
   }
-  return { render, refresh }
+  return { render, refresh, openTopic }
 })()
