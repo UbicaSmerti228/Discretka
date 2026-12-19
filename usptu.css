@@ -1,0 +1,88 @@
+.ug-brief,.ug-detail,.ug-unit,.ug-more{min-width:0;overflow-wrap:anywhere}
+.ug-brief{margin:14px 0 18px;background:#eef9f6;border:1px solid #ccece3;border-radius:16px}
+.ug-brief>summary,.ug-unit>summary,.ug-more>summary,.tk .ug-more>summary{
+  display:flex;align-items:center;gap:10px;list-style:none;padding:14px 18px;
+  color:#38315f;font-weight:750;width:100%;line-height:1.45
+}
+:is(.ug-brief,.ug-unit,.ug-more)>summary::-webkit-details-marker{display:none}
+:is(.ug-brief,.ug-unit,.ug-more)>summary:after{
+  content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
+  transform:rotate(45deg);margin:-4px 3px 0 auto;flex:none
+}
+:is(.ug-brief,.ug-unit,.ug-more)[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.ug-brief>summary{color:#106450;flex-wrap:wrap}
+.ug-brief>summary span{margin-left:auto;font-size:.81rem;font-weight:680}
+.ug-brief>summary:after{margin-left:3px}
+.ug-brief>summary:hover{color:#003c32}
+.ug-brief>p,.xp .ug-brief>p,.sheet .ug-brief>p{margin:0;padding:0 18px 17px;line-height:1.74;color:#162f32}
+.xp-read .ug-question{font-weight:750;line-height:1.5;margin:0 0 14px;font-size:1.04rem}
+.ug-units,.ug-more{border-radius:15px;border:1px solid var(--line);margin-block:15px}
+.ug-unit{margin:0}
+.ug-unit+.ug-unit{border-top:1px solid var(--line)}
+.ug-unit>summary,.ug-more>summary,.tk .ug-more>summary{border-radius:13px;font-size:1rem}
+:is(.ug-unit,.ug-more)[open]>summary,:is(.ug-unit,.ug-more)>summary:hover{
+  background:#f4f2ff;color:#5139ba
+}
+.ug-unit>div,.ug-more>.ug-detail{padding:0 18px 18px}
+.ug-unit .xp-example{margin-top:14px}
+.ug-unit .xp-stage{margin-top:16px}
+.ug-detail{margin:18px 0 24px}
+.ug-more>.ug-detail{margin-bottom:0}
+.ug-detail h3,.xp .ug-detail h3{margin:0 0 10px;font-size:1.13rem;line-height:1.4;letter-spacing:-.02em}
+.ug-detail p,.ug-unit>div>p{line-height:1.75;margin:10px 0 0}
+.ug-detail .ug-note{margin-top:18px;background:#fff6e8;border-radius:12px;padding:14px 16px;color:#653d15;font-size:.97rem}
+.ug-detail .ug-note p{margin:4px 0 0;font-size:inherit}
+.ug-check{border-left:3px solid #6c51dd;margin-top:20px;padding:2px 0 2px 15px}
+.ug-check>b{color:#493592}
+.ug-check details,.ug-check p{margin:6px 0 0}
+.ug-check summary,.tk .ug-check summary{min-height:36px;padding:6px 0;list-style:inside disclosure-closed;display:list-item}
+.ug-check details[open] summary{list-style-type:disclosure-open}
+.ug-eq{background:#f5f7fe;border-radius:12px;padding:5px 10px;color:#283e7e;margin-top:16px}
+.ug-table{container-type:inline-size;max-width:100%;overflow:auto;margin-top:18px;border:1px solid #e3e1f2;border-radius:14px;scrollbar-width:thin}
+.ug-table table,.tk .ug-table table{border-collapse:collapse;margin:0;width:100%;font-size:.92rem;line-height:1.5;text-align:left;background:white}
+.ug-table caption{text-align:left;font-weight:770;padding:12px;color:#44338a;background:#f1eeff}
+.ug-table :is(td,th),.tk .ug-table :is(td,th){
+  text-align:left;padding:9px 12px;border:0;border-top:1px solid #ecebf5;white-space:normal;
+  overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums
+}
+.ug-table thead th{color:#535475;background:#faf9ff}
+.ug-table tbody th{color:#3f357b}
+.ug-table tbody tr:nth-child(even){background:#f9fafd}
+.ug-table tbody tr:hover{background:#e8f7f3}
+.ug-fig{margin:18px 0 0;border-radius:15px;background:#f6f7fd;padding:15px}
+.ug-fig svg{width:100%;height:auto;max-width:430px;display:block;margin:auto}
+.ug-fig path,.ug-fig circle,.ug-fig rect{fill:white;stroke:#6545ce;stroke-width:2}
+.ug-fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ug-fig .ug-accent{stroke:#087c67;stroke-width:3}
+.ug-fig circle.ug-accent{fill:#c4f6e8}
+.ug-fig text{font:750 15px Manrope,sans-serif;fill:#28204e;text-anchor:middle}
+.ug-fig figcaption{text-align:center;font-size:.92rem;line-height:1.55;color:#454565;margin-top:9px}
+@media(max-width:600px){
+  .ug-brief>summary,.ug-unit>summary,.ug-more>summary,.tk .ug-more>summary{padding:13px 12px;gap:7px}
+  .ug-brief>summary span{order:1;width:100%;margin-left:25px}
+  .ug-brief>summary:after{margin-left:auto}
+  .ug-brief>p,.xp .ug-brief>p,.sheet .ug-brief>p,.ug-more>.ug-detail,.ug-unit>div{padding:0 12px 14px}
+  .ug-fig{padding:10px 4px}
+  .ug-fig figcaption{padding:0 6px}
+  .ug-table :is(td,th),.tk .ug-table :is(td,th){padding:8px;font-size:.85rem}
+  .xp .ug-unit .paper{margin-inline:0;padding:12px}
+  .ug-detail .ug-note{padding:12px}
+
+}
+
+/* При узком столбце читаем строку целиком вместе с подписями. */
+@container (max-width:400px){
+  .ug-stacked table,.ug-stacked caption,.ug-stacked tbody,.ug-stacked tr{display:block}
+  .ug-stacked thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ug-stacked tbody tr{padding:9px 0;border-top:1px solid var(--line)}
+  .ug-stacked tbody :is(th,td),.tk .ug-stacked tbody :is(th,td){
+    display:block;padding:4px 12px;border:0;line-height:1.55;overflow-wrap:anywhere
+  }
+  .ug-stacked tbody [data-column]:before{
+    content:attr(data-column);display:inline-block;margin-right:8px;
+    color:#666481;font-size:.78rem;font-weight:650
+  }
+}
+@container(max-width:290px){
+  .ug-table:not(.ug-stacked) :is(td,th){padding:8px 4px;font-size:.8rem}
+}

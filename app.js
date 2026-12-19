@@ -60,7 +60,7 @@ return list.length?`<div class="list">${list.map(l=>`<div class="row u${l.u}"><a
 function filterUnit(i){unit=unit==i?-1:i;search='';$('.search input').value='';$('.grid').innerHTML=unitsHTML();fill();$('#catalog').scrollIntoView({behavior:'smooth'})}
 function fill(){
 let q=search.trim().toLowerCase().replace(/^№ */,'')
-$('#results').innerHTML=rows(L.filter(l=>(route!='stars'||S.stars.includes(l.n))&&(unit<0||l.u==unit)&&(!q||(/^\d+$/.test(q)?l.n==+q:[l.title,l.topic,...l.steps].join(' ').toLowerCase().includes(q)))))
+$('#results').innerHTML=rows(L.filter(l=>(route!='stars'||S.stars.includes(l.n))&&(unit<0||l.u==unit)&&(!q||(/^\d+$/.test(q)?l.n==+q:[l.title,l.topic,l.brief,...l.steps,Usptu.searchText(l.n)].join(' ').toLowerCase().includes(q)))))
 $('#which').innerHTML=unit<0?(route=='stars'?'Закладки':'Все вопросы'):`<div class="flex">${names[unit]} <button class="tab on" onclick="filterUnit(${unit})">Все разделы</button></div>`
 }
 const back=`<a class="link" href="#course">К программе курса</a>`
@@ -68,11 +68,11 @@ function home(){
 let started=S.started
 if(route=='stars'&&!S.stars.length){app.innerHTML=back+'<div class="sheet"><h1>Закладки</h1><p>Здесь появятся сохранённые уроки. Нажми на значок '+icon('save')+' рядом с вопросом.</p></div>';return}
 app.innerHTML=(route=='stars'?back:`<section class="hero"><div><div class="tag">${icon('exam',20)} Подготовка к зачёту</div><h1>Дискретная<br>математика</h1><div class="meta">42 урока<b></b>3 раздела<b></b>84 задания</div><a class="btn" href="#lesson/${S.last}">${icon('play',17,true)}${started?'Продолжить':'Начать курс'}</a><a class="secondary" href="#guide">${icon('guide',18)} Справочник</a></div>${illustration}</section>
-<a class="xp-entry" href="#express"><span>${icon('express',22)}</span><div><b>Экспресс-курс за 4 дня</b><small>42 темы, задачи из билетов и репетиция зачёта</small></div><strong>Открыть <span aria-hidden="true">→</span></strong></a>
+<a class="xp-entry" href="#express"><span>${icon('express',22)}</span><div><b>Экспресс-курс за 4 дня</b><small>42 ответа по программе УГНТУ, задачи и репетиция зачёта</small></div><strong>Открыть <span aria-hidden="true">→</span></strong></a>
 <div class="heading"><h2>Разделы курса</h2><a href="#progress" class="progresslink">${icon("check",17)} Мой прогресс</a></div><div class="grid">${unitsHTML()}</div>${Laws.badge()}`)+`<section id="catalog"><div class="heading"><h2 id="which"></h2><label class="search">${icon('search')}<input type="search" aria-label="Поиск вопросов" value="${esc(search).replaceAll('"','&quot;')}" placeholder="Найти вопрос или номер" oninput="search=this.value;fill()"></label></div><div id="results"></div></section>`
 fill()
 }
-function answer(l){return `<h3>Как сказать устно</h3><p>${notationText(l.brief)}</p><p>${notationText(l.eg)}</p><h3>Письменный ответ</h3><p>${l.steps.map(notationText).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`}
+function answer(l){return `${Usptu.brief(l)}<p>${notationText(l.eg)}</p>${Usptu.supplement(l.n)}<h3>Письменный ответ</h3><p>${l.steps.map(notationText).join('</p><p>')}</p>${notation(l.n)}<ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${Laws.reference(l.n)}`}
 const key=(n,j)=>n+'.'+j
 function task(id){
 let [n,j]=id.split('.'),q=lesson(n).quiz[j]

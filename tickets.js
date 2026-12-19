@@ -163,6 +163,7 @@ const Tickets = (() => {
       ${hint(ticket,i)}
       <details class="tk-answer"><summary><span>Показать ${written?'решение':'ответ'}</span><span>Скрыть ${written?'решение':'ответ'}</span>${glyph('down')}</summary>
         <div class="tk-text">${math(ticket.answers[i])}
+        ${written||compact?'':Usptu.supplement(topic)}
         ${written||compact?'':`<a class="tk-lesson" href="#lesson/${ticket.lessons[i]}">${icon('course',18)} Перейти к уроку № ${ticket.lessons[i]}${glyph('right')}</a>`}
         </div></details>
     </section>`

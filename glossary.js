@@ -73,6 +73,7 @@
   sign('Сохранение нуля','T₀')
   sign('Сохранение единицы','T₁')
   sign('Монотонность','M')
+  sign('Обратная импликация','←')
   sign('Самодвойственность','S')
   sign('Линейность','L')
 
@@ -116,6 +117,9 @@
         return names.get(n>=13?'Дуга':'Функция')
       if (!logic && n>0) return names.get(n>=13?'Дуга':'Соответствие')
     }
+    if (n===2 && token==='⊕') return names.get('Симметрическая разность')
+    if (n===5 && token==='∘') return names.get('Композиция соответствий')
+    if (n>=39 && token==='Σ') return names.get('Класс функций')
     if (token==='∼' && (n===9 || /отношение эквивалентност/i.test(s))) return names.get('Эквивалентность')
     if (token==='¬' && n>0 && n<=4) return names.get('Дополнение множества')
     if (token==='2ⁿ' && n>=26) return names.get('Число входных наборов')
@@ -151,7 +155,7 @@
     if (/^дополнени/.test(token) && n===16) return names.get('Дополнение графа')
     return signs.get(token)
   }
-  const tokens=/K₃,₃|Kₘ,ₙ|B\(A\)|\[[axF]\]|χ[′″]|∃!|2[ᴬⁿ]|[ABR]ᶜ|A²|G̅|[Rf]⁻¹|f[*ᵈ]|d\(u,v\)|e\(v\)|[а-яёa-z][а-яёa-z0-9₀₁₂₃₄₅ₙ]*|[~<>Σ∑∈∉∅ℕℤℝ≤≥≠⩽⩾∪⋃∩⋂∖△⊖⊆⊇⊊⊂𝒫𝓟×∀∃⇒⇔⟹⟺Δ≺⪯∣∘≅δ⌈⌉χ¬∧⋀∨⋁⊕⨁→↔∼≡↑|↓]/giu
+  const tokens=/K₃,₃|Kₘ,ₙ|B\(A\)|\[[axF]\]|χ[′″]|∃!|2[ᴬⁿ]|[ABR]ᶜ|A²|G̅|[Rf]⁻¹|f[*ᵈ]|d\(u,v\)|e\(v\)|[а-яёa-z][а-яёa-z0-9₀₁₂₃₄₅ₙ]*|[~<>Σ∑∈∉∅ℕℤℝ≤≥≠⩽⩾∪⋃∩⋂∖△⊖⊆⊇⊊⊂𝒫𝓟×∀∃⇒⇔⟹⟺Δ≺⪯∣∘≅δ⌈⌉χ¬∧⋀∨⋁⊕⨁→←↔∼≡↑|↓]/giu
   function matches(text,n) {
     const s=clean(text), out=[]
     let cursor=0
@@ -161,6 +165,9 @@
       const token=m[0]
       const word=wordAt(s,start)
       let e=word?.e || context(token,text,n,start)
+      if (n===10 && e?.title==='Функциональная полнота') e=names.get('Линейный порядок')
+      if (n===28 && /^лист/i.test(token)) continue
+      if (n===18 && /^блок[а-я]*$/i.test(token)) e=names.get('Блок графа')
       if (e?.title==='Остаток от деления' && n===35) e=names.get('Остаточная функция')
       if (e?.title==='Равносильность' && n>0 && n<=4) e=names.get('Тождество множеств')
       if (e?.title==='Симметричность' && n===15) e=names.get('Симметричная матрица')
@@ -336,7 +343,7 @@
   })
 
   // Не меняем кнопки упражнений, редактируемый текст, рисунки и заголовки раскрывающихся блоков.
-  const skip='button,a,summary,label,input,textarea,select,script,style,svg,math,[contenteditable],.gl-ref,.gl-math,.gl-intro,.xp-toolbar,.tk-exercise,.lawDrill,.tk-nums,.tk-counter,.xp-title,.tag,.xp-entry,.xp-days,[data-id]>h3,.tk-heading,.tk-mode,.tk-label'
+  const skip='.ug-fig,button,a,summary,label,input,textarea,select,script,style,svg,math,[contenteditable],.gl-ref,.gl-math,.gl-intro,.xp-toolbar,.tk-exercise,.lawDrill,.tk-nums,.tk-counter,.xp-title,.tag,.xp-entry,.xp-days,[data-id]>h3,.tk-heading,.tk-mode,.tk-label'
   function scan(root) {
     if (!root.isConnected || root.closest(skip+' ,details:not([open]),[hidden]')) return
     const tasks=[]

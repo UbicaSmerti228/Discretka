@@ -313,26 +313,28 @@ const Express = (() => {
   function guided(l) {
     const [example,question,reply] = expressNotes[l.n]
     const matches = examPapers.tickets.filter(t=>t.lessons.includes(l.n))
-    return `<div class="xp-understand">
-        <p class="xp-intro">${notationText(l.intro)}</p>
-        <div class="xp-example"><b>На примере</b><p>${notationText(example)}</p></div>
-        ${vocabulary(l.n)}
-        <h3>Как это работает</h3>
-        ${l.steps.map((s,i)=>`<div class="para"><span>${i+1}</span><p>${notationText(s)}</p></div>`).join('')}
-        <div class="formula">${notationText(l.formula)}</div>
-        <div class="xp-show"><div class="xp-stage" data-stage="${l.n}"></div></div>
-        <h3>Решение по шагам</h3>
-        <ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>
-        <div data-equation="${l.n}"></div>
-        ${Laws.reference(l.n)}
-        <p class="xp-trap"><b>На чём легко ошибиться.</b> ${notationText(l.pitfall)}</p>
-        <details class="xp-try"><summary>Попробуй сам · интерактивное задание</summary><div data-lab="${l.n}"></div></details>
+    const section = (name,body) =>
+      `<details class="ug-unit"><summary>${name}</summary><div>${body}</div></details>`
+    return `<p class="ug-question">${notationText(l.topic)}</p>
+      ${Usptu.brief(l)}
+      <div class="ug-units">
+        ${section(l.n===40?'Базисы · билет № 3А':'Теория УГНТУ',
+          `<div data-ug-topic="${l.n}"></div>${Laws.reference(l.n)}${vocabulary(l.n)}`)}
+        ${section('Простыми словами',`
+          <p>${notationText(l.intro)}</p>
+          <div class="xp-example"><b>На примере</b><p>${notationText(example)}</p></div>
+          ${l.steps.map((s,i)=>`<div class="para"><span>${i+1}</span><p>${notationText(s)}</p></div>`).join('')}
+          <div class="formula">${notationText(l.formula)}</div>`)}
+        ${section('Схема по шагам',`<div class="xp-show"><div class="xp-stage" data-stage="${l.n}"></div></div>`)}
+        ${section('Как записать в тетради',`
+          <ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>
+          <div data-equation="${l.n}"></div>`)}
+        ${section('Частая ошибка',`<p class="xp-trap">${notationText(l.pitfall)}</p>`)}
+        ${section('Попробуй сам',`<div class="xp-try" data-lab="${l.n}"></div>`)}
       </div>
-      <div class="xp-say"><b>${icon('mic',18)} Устный зачёт</b>
-        <p>${notationText(l.topic)}</p>
-        ${fold('Сверить с образцом',`<p>${notationText(l.brief)}</p><p>${notationText(l.eg)}</p>`)}
-        <p><b>Дополнительный вопрос</b></p>
+      <div class="xp-say"><b>${icon('mic',18)} Ответь без подсказки</b>
         <p>${notationText(question)}</p>${solution(reply)}
+        ${fold('Пример для устного ответа',`<p>${notationText(l.eg)}</p>`)}
         ${mark('oral'+l.n,'Могу объяснить своими словами')}</div>
       ${matches.map(t=>fold('Билет № '+t.number+' · вопрос с фото',`<div class="tk" data-oral="${t.id}" data-question="${t.lessons.indexOf(l.n)}"></div>`)).join('')}
       <h3>Проверь себя</h3>`
@@ -357,6 +359,7 @@ const Express = (() => {
   function prepare(node) {
     if (node.dataset.ready) return
     const n=+node.dataset.topic
+    node.querySelector('[data-ug-topic]').innerHTML=Usptu.detail(n)
     step(n)
     node.querySelector('[data-equation]').innerHTML=notation(n)
     node.dataset.ready='true'
@@ -418,7 +421,7 @@ const Express = (() => {
           setResume()
         }
       }
-      const target=node.querySelector(':scope > [data-lab],:scope > [data-oral]')
+      const target=node.querySelector(':scope > div > [data-lab],:scope > [data-oral]')
       if (!target || target.hasChildNodes()) return
       if (target.dataset.lab) lab(+target.dataset.lab,target)
       else Tickets.oral(target,target.dataset.oral,+target.dataset.question)
@@ -463,7 +466,7 @@ const Express = (() => {
         box.querySelector('button').onclick = start
         return
       }
-      const [,q,a] = expressNotes[l.n]
+      const [q,a] = Math.random()<0.5 ? usptuTopics[l.n].check : expressNotes[l.n].slice(1)
       box.innerHTML = `<p><b>${pos+1} из ${pool.length} · Тема ${l.n}</b></p>
         <p>${notationText(q)}</p>
         ${fold('Показать ответ',`<p>${notationText(a)}</p><div class="actions">
@@ -628,7 +631,7 @@ const Express = (() => {
           <b>День ${i+1}</b><span>${captions[i]}</span><small></small><i></i></a>`).join('')}</div>
       </div>
       <div class="xp-cover">
-        <div class="tag">${icon('express',17)} Экспресс-курс · День ${d} из 4</div>
+        <div class="tag">${icon('express',17)} УГНТУ · День ${d} из 4</div>
         <h1>${day.title}</h1>
         <p>${day.intro}</p>
         <strong>${duration(day)} на основу · ${topics(day).length} ${d===4?'темы':'тем'}</strong>
@@ -638,10 +641,10 @@ const Express = (() => {
       <div class="xp-path">
         ${fold('Как распределить время на четыре дня',`<p>В плане 17 часов на основные задания. Открой «Содержание дня», чтобы перейти прямо к теме или задаче. Кнопка рядом возвращает к последней открытой теме этого дня. Если начинаешь с нуля, заложи ещё 1–2 часа в день на схемы, разбор ошибок и устные ответы. Каждый час делай перерыв на 10 минут сверх плана.</p>
           <ol>${days.map((item,i)=>`<li><a class="link" href="#express/${i+1}">${item.title}</a> · ${duration(item)}</li>`).join('')}</ol>
-          <p>Начни с примера, пройди схему и объясни решение вслух. После этого сверь формулировку и реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
+          <p>Прочитай короткий ответ, разбери пример и пройди схему. Сверни подсказки, объясни тему вслух и реши два теста. Прогресс общий с основным курсом. Галочки под задачами нужны для самооценки.</p>`)}
         ${fold('Обозначения на сегодня',glossary[d-1].map(([term,text])=>'<p><b>'+term+'</b> · '+text+'</p>').join(''))}
         <section class="xp-warm" data-place="start">${title('Разминка',15)}<p>${notationText(day.warm[0])}</p>${solution(day.warm[1])}</section>
-        <p class="xp-how">В каждой теме есть теория, схема, запись в тетрадь и практика. После разбора ответь вслух и реши два теста. В конце каждого блока тебя ждёт задача на бумаге.</p>
+        <p class="xp-how">Открой тему и прочитай ответ на зачёте. Нажми на него, чтобы скрыть и повторить по памяти. Номера страниц указаны по конспекту SPUT_Diskretka.pdf.</p>
         ${day.blocks.map(block).join('')}
         <section class="xp-warm" data-place="speak"><h2>Пять вопросов вслух</h2>
           <p>${d===4?'Вопросы из всех четырёх дней.':'Вопросы по темам этого дня.'} Сначала попробуй ответить без конспекта. На повтор попадут в первую очередь темы без отметки.</p>

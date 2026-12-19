@@ -76,8 +76,8 @@ app.innerHTML=`<section class="study u${l.u}"><div class="rail return">${back}<d
 <div class="studygrid"><aside><div class="outline"><h3>В этом уроке</h3>${anchors.map((s,i)=>`<button class="${i==0?'here':''}" onclick="jump(${i})"><i></i>${s}</button>`).join('')}<div class="mini">${feeder(n)}</div></div></aside>
 <article class="read">
 ${[2,31,33].includes(n)?Laws.badge(n):''}
-<section class="sheet" id="part0"><h2>С чего начать</h2><p>${notationText(l.intro)}</p><div id="stage"></div></section>
-<section class="sheet" id="part1"><h2>Разберём по шагам</h2>${l.steps.map((x,i)=>`<div class="para"><span>${i+1}</span><p>${notationText(x)}</p></div>`).join('')}<div class="formula">${notationText(l.formula)}</div>${Laws.reference(n)}${quick(n)}</section>
+<section class="sheet" id="part0">${Usptu.brief(l)}<h2>С чего начать</h2><p>${notationText(l.intro)}</p><div id="stage"></div></section>
+<section class="sheet" id="part1"><h2>Теория · ${Usptu.source(n)}</h2>${Usptu.detail(n)}<h3>Разберём по шагам</h3>${l.steps.map((x,i)=>`<div class="para"><span>${i+1}</span><p>${notationText(x)}</p></div>`).join('')}<div class="formula">${notationText(l.formula)}</div>${Laws.reference(n)}${quick(n)}</section>
 <section class="sheet" id="part2"><h2>От условия к ответу</h2><ol>${l.example.map(e=>'<li>'+notationText(e)+'</li>').join('')}</ol>${notation(n)}<div class="note"><strong>На чём легко ошибиться</strong><br>${notationText(l.pitfall)}</div></section>
 <section class="sheet" id="part3"><h2>Попробуй сам</h2><div id="lab"></div></section>
 <section class="sheet" id="part4"><h2>Проверь себя</h2><p class="sub">Реши оба задания. Если ошибёшься, прочитай объяснение и попробуй снова.</p><div id="tests"></div></section>
